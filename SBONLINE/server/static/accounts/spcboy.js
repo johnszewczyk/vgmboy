@@ -428,8 +428,8 @@
         const excess = totalBaseline - columnSpace;
         const shrinkable = activeFlexIndices.map(idx => Math.max(0, baseline[idx] - headerMins[idx]));
         const totalShrinkable = shrinkable.reduce((sum, s) => sum + s, 0);
-        if (totalShrinkable > 0) {
-          const shrinkFactor = Math.min(1, excess / totalShrinkable);
+        if (totalShrinkable > 0 && excess < totalShrinkable) {
+          const shrinkFactor = excess / totalShrinkable;
           widths = baseline.map((w, idx) => {
             const flexPos = activeFlexIndices.indexOf(idx);
             if (flexPos === -1) return w;
@@ -438,14 +438,26 @@
           const currentTotal = widths.reduce((sum, w) => sum + w, 0);
           const remainder = columnSpace - currentTotal;
           if (Math.abs(remainder) > 0.001 && activeFlexIndices.length > 0) {
-            widths[activeFlexIndices[0]] += remainder;
+            const targetIdx = activeFlexIndices[0];
+            widths[targetIdx] = Math.max(headerMins[targetIdx], widths[targetIdx] + remainder);
           }
+        } else if (totalShrinkable > 0) {
+          // Available space cannot fit all columns even when shrunk to minimums:
+          // Keep the minimum widths and let the playlist scroll horizontally
+          widths = baseline.map((w, idx) => {
+            const flexPos = activeFlexIndices.indexOf(idx);
+            if (flexPos === -1) return w;
+            return headerMins[idx];
+          });
         } else {
           widths = [...baseline];
         }
       } else {
         widths = [...baseline];
       }
+
+      // Safeguard: no column width may ever fall below its header minimum
+      widths = widths.map((w, idx) => Math.max(headerMins[idx], w));
     }
 
     library.style.setProperty('--sb-column-template', widths.map(width => `${Math.round(width * 100) / 100}px`).join(' '));

@@ -186,3 +186,24 @@ test('favorite column width is included in the playlist sizing calculation', () 
   context.updatePlaylistColumnLayout();
   assert.equal(Number.parseFloat(style.get('--sb-playlist-width')), 900);
 });
+
+test('narrow desktop playlist with saved column widths preserves minimums without negative widths', () => {
+  const readWidths = options => {
+    const { context, style } = fixture(options);
+    context.updatePlaylistColumnLayout();
+    return style.get('--sb-column-template').split(' ').map(value => Number.parseFloat(value));
+  };
+  const shared = { index: '1', game: 'Game', timestamp: 'Date' };
+  // Narrow viewport with a large saved column width (e.g. game: 220)
+  const widths = readWidths({
+    rowValues: [{ ...shared, title: 'A much longer song title' }],
+    columnWidths: { game: 220 },
+    width: 260,
+  });
+  // Title column must preserve its header minimum (39px) and never turn negative (e.g. -68px)
+  assert.ok(widths.every(w => w > 0), `all widths must be positive: ${widths}`);
+  assert.equal(widths[0], 15, 'index column at minimum');
+  assert.equal(widths[1], 39, 'title column keeps header minimum');
+  assert.equal(widths[2], 220, 'game column keeps saved width');
+  assert.equal(widths[3], 63, 'timestamp column at minimum');
+});
