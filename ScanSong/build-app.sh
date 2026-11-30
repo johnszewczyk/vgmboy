@@ -8,6 +8,11 @@ APP_DIR="$BUILD_DIR/app/ScanSong.app"
 VGMBoy_DIR="$SCRIPT_DIR/../VGMBoy"
 VGMBoy_SCANNER_PLUGIN_BUILDER="$VGMBoy_DIR/scripts/build-scanner-plugins.sh"
 
+if [[ -d /Applications/Xcode.app/Contents/Developer && ( -z "${DEVELOPER_DIR:-}" || "${DEVELOPER_DIR}" == "/Library/Developer/CommandLineTools" ) ]]; then
+    export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+    export SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"
+fi
+
 # SwiftUI app targets require Xcode's SwiftUIMacros plugin. Check before
 # removing the last packaged app so a Command Line Tools-only setup fails
 # clearly without leaving an empty bundle behind.
