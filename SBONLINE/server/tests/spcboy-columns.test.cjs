@@ -109,8 +109,12 @@ test('auto-resize widths shrink to largest item and saved manual widths still ap
   const long = readWidths({ rowValues: [{ ...shared, title: 'A much longer song title' }] });
   // Column shrinks to largest item: long title is wider than short title
   assert.ok(long[1] > short[1], `long (${long[1]}) should be wider than short (${short[1]})`);
-  assert.equal(short[1], 39, `short title column should shrink to largest item (39px)`);
-  assert.equal(long[1], 153, `long title column should size to largest item (153px)`);
+
+  // Tight viewports match baseline largest items snugly
+  const tightShort = readWidths({ rowValues: [{ ...shared, title: 'Short' }], width: 180 });
+  const tightLong = readWidths({ rowValues: [{ ...shared, title: 'A much longer song title' }], width: 294 });
+  assert.equal(tightShort[1], 39, 'short title column should shrink to largest item (39px)');
+  assert.equal(tightLong[1], 153, 'long title column should size to largest item (153px)');
 
   const manuallySized = readWidths({ rowValues: [{ ...shared, title: 'Short' }], columnWidths: { title: 220 } });
   assert.equal(manuallySized[1], 220);
@@ -123,7 +127,7 @@ test('auto-resize shrinks flexible columns to fit visible screen when total exce
     return style.get('--sb-column-template').split(' ').map(value => Number.parseFloat(value));
   };
   const shared = { index: '1', game: 'A Game with very long title text', timestamp: 'Date' };
-  // Large screen: widths stay at natural size
+  // Large screen: widths expand to fit visible space
   const wide = readWidths({ rowValues: [{ ...shared, title: 'A very long song title in this playlist' }], width: 1200 });
   // Small screen: flexible columns shrink to fit visible screen
   const compact = readWidths({ rowValues: [{ ...shared, title: 'A very long song title in this playlist' }], width: 300 });
@@ -131,6 +135,32 @@ test('auto-resize shrinks flexible columns to fit visible screen when total exce
   assert.ok(compact[2] < wide[2], `compact game (${compact[2]}) should shrink compared to wide (${wide[2]})`);
   // Fixed index column (#) remains at minimum
   assert.equal(compact[0], wide[0]);
+});
+
+test('auto-resize dynamically adjusts columns to fit visible screen on window resize', () => {
+  const shared = { index: '1', game: 'Game Title', timestamp: 'Date' };
+  const { context, style, playlistContent } = fixture({ rowValues: [{ ...shared, title: 'Song Title' }], width: 900 });
+  const readWidths = () => style.get('--sb-column-template').split(' ').map(value => Number.parseFloat(value));
+  context.updatePlaylistColumnLayout();
+  const initialWidths = readWidths();
+  assert.ok(Math.abs(initialWidths.reduce((sum, width) => sum + width, 0) - 870) < 0.05);
+
+  // Resize window wider: flexible columns expand to fit new visible screen
+  playlistContent.clientWidth = 1200;
+  context.updatePlaylistColumnLayout();
+  const expandedWidths = readWidths();
+  assert.ok(expandedWidths[1] > initialWidths[1]);
+  assert.ok(Math.abs(expandedWidths.reduce((sum, width) => sum + width, 0) - 1170) < 0.05);
+  // Fixed column remains at minimum
+  assert.equal(expandedWidths[0], 15);
+
+  // Resize window narrower: columns shrink to fit visible screen
+  playlistContent.clientWidth = 600;
+  context.updatePlaylistColumnLayout();
+  const compactWidths = readWidths();
+  assert.ok(compactWidths[1] < expandedWidths[1]);
+  assert.ok(Math.abs(compactWidths.reduce((sum, width) => sum + width, 0) - 570) < 0.05);
+  assert.equal(compactWidths[0], 15);
 });
 
 test('saved manual column widths keep their proportions when the viewport changes', () => {

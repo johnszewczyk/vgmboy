@@ -369,59 +369,86 @@
     const hasSavedWidth = savedWidths.map(width => Number.isFinite(width) && width > 0);
     const allWidthsSaved = hasSavedWidth.length > 0 && hasSavedWidth.every(Boolean);
 
+    const headerMins = columns.map(column => {
+      const header = playlistColumnHeadCells.querySelector(`[data-column="${column.id}"]`);
+      return Math.ceil(Math.max(column.id === 'index' ? (header.getBoundingClientRect().height || 14) : 0,
+        measurePlaylistColumnText(header, header.dataset.label || column.label) + 2*gap + 1));
+    });
+
     let widths;
     if (!rows.length) {
       const preferences = columns.map(c => c.weight);
-      const minHeaders = columns.map(column => {
-        const header = playlistColumnHeadCells.querySelector(`[data-column="${column.id}"]`);
-        return Math.ceil(Math.max(column.id === 'index' ? (header.getBoundingClientRect().height || 14) : 0,
-          measurePlaylistColumnText(header, header.dataset.label || column.label) + 2*gap + 1));
-      });
-      const flexibleSpace = Math.max(0, columnSpace - minHeaders.reduce((sum, min) => sum + min, 0));
+      const flexibleSpace = Math.max(0, columnSpace - headerMins.reduce((sum, min) => sum + min, 0));
       const totalPref = preferences.reduce((sum, p) => sum + p, 0);
-      widths = columns.map((c, i) => minHeaders[i] + (totalPref ? flexibleSpace * preferences[i] / totalPref : 0));
+      widths = columns.map((c, i) => headerMins[i] + (totalPref ? flexibleSpace * preferences[i] / totalPref : 0));
     } else if (allWidthsSaved) {
-      const minHeaders = columns.map(column => {
-        const header = playlistColumnHeadCells.querySelector(`[data-column="${column.id}"]`);
-        return Math.ceil(Math.max(column.id === 'index' ? (header.getBoundingClientRect().height || 14) : 0,
-          measurePlaylistColumnText(header, header.dataset.label || column.label) + 2*gap + 1));
-      });
-      const preferences = columns.map((column, index) => Math.max(1, savedWidths[index] - minHeaders[index]));
-      const flexibleSpace = Math.max(0, columnSpace - minHeaders.reduce((sum, min) => sum + min, 0));
+      const preferences = columns.map((column, index) => Math.max(1, savedWidths[index] - headerMins[index]));
+      const flexibleSpace = Math.max(0, columnSpace - headerMins.reduce((sum, min) => sum + min, 0));
       const totalPreference = preferences.reduce((sum, pref) => sum + pref, 0);
-      widths = columns.map((column, index) => minHeaders[index] + (totalPreference ? flexibleSpace * preferences[index] / totalPreference : 0));
+      widths = columns.map((column, index) => headerMins[index] + (totalPreference ? flexibleSpace * preferences[index] / totalPreference : 0));
     } else {
+      // Auto-resize mode: baseline is each column's natural largest item
       const naturalWidths = columns.map(column => {
         const header = playlistColumnHeadCells.querySelector(`[data-column="${column.id}"]`);
         return measureMax(column, header);
       });
 
-      widths = columns.map((column, index) => {
+      const baseline = columns.map((column, index) => {
         if (hasSavedWidth[index]) return Math.max(naturalWidths[index], savedWidths[index]);
         return naturalWidths[index];
       });
 
-      const totalWidth = widths.reduce((sum, w) => sum + w, 0);
-      if (totalWidth > columnSpace && columnSpace > 0) {
-        const excess = totalWidth - columnSpace;
-        const headerMins = columns.map(column => {
-          const header = playlistColumnHeadCells.querySelector(`[data-column="${column.id}"]`);
-          return Math.ceil(Math.max(column.id === 'index' ? (header.getBoundingClientRect().height || 14) : 0,
-            measurePlaylistColumnText(header, header.dataset.label || column.label) + 2*gap + 1));
+      const totalBaseline = baseline.reduce((sum, w) => sum + w, 0);
+
+      // Flexible columns (title, game, artist, etc.) share extra or deficit space on resize.
+      // Fixed metadata columns (index, year, length) stay snug to their largest item.
+      const flexIndices = columns
+        .map((col, idx) => idx)
+        .filter(idx => !hasSavedWidth[idx] && columns[idx].id !== 'index' && columns[idx].id !== 'year' && columns[idx].id !== 'length');
+
+      const activeFlexIndices = flexIndices.length > 0
+        ? flexIndices
+        : columns.map((col, idx) => idx).filter(idx => !hasSavedWidth[idx]);
+
+      if (columnSpace >= totalBaseline && columnSpace > 0) {
+        // Viewport resized wider: expand flexible columns proportionally to fit visible screen
+        const extraSpace = columnSpace - totalBaseline;
+        const totalFlexWeight = activeFlexIndices.reduce((sum, idx) => sum + columns[idx].weight, 0);
+        widths = baseline.map((w, idx) => {
+          if (!activeFlexIndices.includes(idx) || totalFlexWeight <= 0) return w;
+          return w + (extraSpace * columns[idx].weight / totalFlexWeight);
         });
-        const shrinkable = columns.map((column, index) => {
-          if (column.id === 'index' || column.id === 'year' || column.id === 'length') return 0;
-          return Math.max(0, widths[index] - headerMins[index]);
-        });
+        const currentTotal = widths.reduce((sum, w) => sum + w, 0);
+        const remainder = columnSpace - currentTotal;
+        if (Math.abs(remainder) > 0.001 && activeFlexIndices.length > 0) {
+          widths[activeFlexIndices[0]] += remainder;
+        }
+      } else if (totalBaseline > columnSpace && columnSpace > 0) {
+        // Viewport resized narrower: shrink flexible columns down to header minimums to fit visible screen
+        const excess = totalBaseline - columnSpace;
+        const shrinkable = activeFlexIndices.map(idx => Math.max(0, baseline[idx] - headerMins[idx]));
         const totalShrinkable = shrinkable.reduce((sum, s) => sum + s, 0);
         if (totalShrinkable > 0) {
           const shrinkFactor = Math.min(1, excess / totalShrinkable);
-          widths = widths.map((width, index) => Math.round(width - shrinkable[index] * shrinkFactor));
+          widths = baseline.map((w, idx) => {
+            const flexPos = activeFlexIndices.indexOf(idx);
+            if (flexPos === -1) return w;
+            return w - (shrinkable[flexPos] * shrinkFactor);
+          });
+          const currentTotal = widths.reduce((sum, w) => sum + w, 0);
+          const remainder = columnSpace - currentTotal;
+          if (Math.abs(remainder) > 0.001 && activeFlexIndices.length > 0) {
+            widths[activeFlexIndices[0]] += remainder;
+          }
+        } else {
+          widths = [...baseline];
         }
+      } else {
+        widths = [...baseline];
       }
     }
 
-    library.style.setProperty('--sb-column-template', widths.map(width => `${width}px`).join(' '));
+    library.style.setProperty('--sb-column-template', widths.map(width => `${Math.round(width * 100) / 100}px`).join(' '));
     const total = widths.reduce((sum, width) => sum + width, 0) + gap*(columns.length-1) + favoriteWidth + 2*gap + 2*inset;
     library.style.setProperty('--sb-playlist-width', `${Math.ceil(total)}px`);
     for (const row of rows) for (const cell of row.querySelectorAll('[data-column]')) {
