@@ -17,13 +17,16 @@ vgmboy_prepare_artifact="$SBONLINE_ROOT/ops/server/artifacts/vgmboy-prepare-linu
 cleanup() { rm -f "$BUNDLE"; rm -rf "$BOM_STAGE"; }
 trap cleanup EXIT
 
-command -v pandoc >/dev/null || {
-  echo "Pandoc is required to package BOM Notes. Install it with Homebrew: brew install pandoc" >&2
-  exit 1
-}
+command -v pandoc >/dev/null && has_pandoc=1 || has_pandoc=0
 
-python3 "$SBONLINE_ROOT/ops/server/build_bom_site.py" \
-  "$BOM_REPO_ROOT" "$BOM_STAGE/SBONLINE/server/bom_site"
+tar_extra_args=()
+if [[ "$has_pandoc" -eq 1 && -d "$BOM_REPO_ROOT" ]]; then
+  python3 "$SBONLINE_ROOT/ops/server/build_bom_site.py" \
+    "$BOM_REPO_ROOT" "$BOM_STAGE/SBONLINE/server/bom_site"
+  tar_extra_args=(-C "$BOM_STAGE" SBONLINE/server/bom_site)
+else
+  echo "Skipping BOM rebuild (BOM_REPO_ROOT or pandoc unavailable); preserving existing bom_site on host."
+fi
 
 bundle_paths=(
   SBONLINE/server
@@ -42,10 +45,12 @@ fi
 COPYFILE_DISABLE=1 tar --no-xattrs \
   --exclude='__pycache__' \
   --exclude='*.pyc' \
+  --exclude='._*' \
+  --exclude='.DS_Store' \
   -czf "$BUNDLE" \
   -C "$REPO_ROOT" \
   "${bundle_paths[@]}" \
-  -C "$BOM_STAGE" SBONLINE/server/bom_site
+  "${tar_extra_args[@]}"
 
 scp -i "$SSH_KEY" "$BUNDLE" "$REMOTE:$REMOTE_BUNDLE"
 ssh -i "$SSH_KEY" "$REMOTE" "

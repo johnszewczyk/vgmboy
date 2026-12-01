@@ -69,7 +69,11 @@ fi
 install -d -o root -g root -m 755 "$APP_DIR"
 # Keep the running decoder and CMake cache until their incremental replacement
 # is ready. UI-only releases must not delete/recompile every emulator core.
-rsync -a --delete --exclude='/streaming/build/' "$RELEASE_DIR/SBONLINE/server/" "$APP_DIR/"
+rsync_excludes=(--exclude='/streaming/build/' --exclude='._*' --exclude='.DS_Store')
+if [[ ! -d "$RELEASE_DIR/SBONLINE/server/bom_site" ]]; then
+  rsync_excludes+=(--exclude='/bom_site/')
+fi
+rsync -a --delete "${rsync_excludes[@]}" "$RELEASE_DIR/SBONLINE/server/" "$APP_DIR/"
 chown -R root:root "$APP_DIR"
 find "$APP_DIR" -type d -exec chmod 755 {} +
 find "$APP_DIR" -path "$APP_DIR/streaming/build" -prune -o -type f -exec chmod 644 {} +
@@ -133,7 +137,9 @@ cd "$APP_DIR"
 # droplet does not hold two copies of the catalog in memory simultaneously.
 systemctl stop private-admin.service || true
 "$VENV_DIR/bin/python" manage.py migrate --noinput
-"$VENV_DIR/bin/python" manage.py build_spcboy_gallery_cache
+if [[ -f "$APP_DIR/accounts/management/commands/build_spcboy_gallery_cache.py" ]]; then
+  "$VENV_DIR/bin/python" manage.py build_spcboy_gallery_cache
+fi
 "$VENV_DIR/bin/python" manage.py build_spcboy_search_index
 "$VENV_DIR/bin/python" manage.py collectstatic --noinput
 "$VENV_DIR/bin/python" manage.py check --deploy
