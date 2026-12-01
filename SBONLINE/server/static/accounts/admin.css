@@ -286,7 +286,7 @@ h2 { margin-bottom: 5px; font-size: 20px; letter-spacing: -.02em; }
 .invitation-dates dd { margin: .12rem 0 0; color: var(--ink); font-size: .64rem; font-variant-numeric: tabular-nums; line-height: 1.25; overflow-wrap: anywhere; }
 .invitation-card-actions { display: flex; justify-content: flex-end; }
 .invitation-legacy-note { margin: 0; padding: .4rem .5rem; border-radius: .3rem; font-size: .68rem; }
-.account-card-heading { display: grid; grid-template-columns: 6ch minmax(0, 1fr); align-items: center; gap: .55rem; min-width: 0; }
+.account-card-heading { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: .55rem; min-width: 0; }
 .account-avatar-link { display: block; flex: 0 0 auto; text-decoration: none; }
 .account-card-identity { display: grid; min-width: 0; gap: .18rem; }
 .account-card-name-line { display: flex; min-width: 0; align-items: center; flex-wrap: wrap; gap: .3rem .4rem; }

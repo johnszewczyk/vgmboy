@@ -12,10 +12,11 @@
       const root = document.documentElement;
       root.dataset.theme = "dark";
       const themeColor = document.querySelector('meta[name="theme-color"]');
-      if (themeColor) themeColor.content = "#090b0f";
+      const isMobile = window.matchMedia?.("(max-width: 780px)")?.matches;
+      if (themeColor) themeColor.content = isMobile ? "#14181c" : "#090b0f";
     })();
   </script>
-  <link rel="stylesheet" href="{% static 'accounts/admin.css' %}?v=20261116-sbo-drawer-2">
+  <link rel="stylesheet" href="{% static 'accounts/admin.css' %}?v=20261201-mobile-theme-1">
   {% if request.user.is_authenticated %}<link rel="stylesheet" href="{% static 'accounts/site-components.css' %}?v=20261118-sweep-1">{% endif %}
   {% if request.user.is_authenticated %}
   {{ request.user.member_profile.spcboy_preferences|json_script:"spcboy-profile-preferences" }}
@@ -34,7 +35,7 @@
   <link rel="stylesheet" href="{% static 'accounts/sb-theme.css' %}?v=20261118-sweep-1">
   <script src="{% static 'accounts/sb-interface.js' %}?v=20261127-desktop-select-1" data-site-global defer></script>
 <link rel="stylesheet" href="{% static 'accounts/sb-presentation.css' %}?v=20261026-collections-1">
-  <link rel="stylesheet" href="{% static 'accounts/sb-mobile.css' %}?v=20261116-sbo-drawer-2" media="(max-width: 780px)">
+  <link rel="stylesheet" href="{% static 'accounts/sb-mobile.css' %}?v=20261201-mobile-theme-1" media="(max-width: 780px)">
   {% block mobile_head %}{% endblock %}
 </head>
 <body class="sbonline-site {% block body_class %}{% endblock %}{% if request.user.is_authenticated %} has-site-player{% endif %}">
@@ -294,6 +295,6 @@
   </footer>
   {% endif %}
   <footer class="site-foot">Private access · HTTPS only</footer>
-  <script src="{% static 'accounts/admin.js' %}?v=20261031-shared-desktop-toolbar-1" data-site-global defer></script>
+  <script src="{% static 'accounts/admin.js' %}?v=20261201-mobile-theme-1" data-site-global defer></script>
 </body>
 </html>

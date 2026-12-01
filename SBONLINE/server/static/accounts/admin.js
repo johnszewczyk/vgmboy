@@ -9,13 +9,15 @@
       ? preference
       : (deviceTheme?.matches ? "dark" : "light");
     root.dataset.theme = theme;
-    if (themeColor) themeColor.content = theme === "dark" ? "#090b0f" : "#f4f6f9";
+    const isMobile = window.matchMedia?.("(max-width: 780px)")?.matches;
+    if (themeColor) themeColor.content = theme === "dark" ? (isMobile ? "#14181c" : "#090b0f") : "#f4f6f9";
   }
 
   setTheme();
   deviceTheme?.addEventListener?.("change", () => {
     if (!root.dataset.themeMode || root.dataset.themeMode === "system") setTheme();
   });
+  window.matchMedia?.("(max-width: 780px)")?.addEventListener?.("change", setTheme);
   document.addEventListener("site:navigated", setTheme);
 
   const status = document.querySelector(".copy-status");
