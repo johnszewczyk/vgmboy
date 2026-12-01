@@ -2212,9 +2212,9 @@ body.sb2-frontend .content.has-playlist-tabs { row-gap: 0; }
 body.sb2-frontend .playlist-tabs-toolbar:not(.is-hidden) + .playlist-wrap { margin-top: 0; }
 body.sb2-frontend .playlist-tabs { height: 100%; min-width: 0; overflow-x: auto; }
 body.sb2-frontend .playlist-tab {
-  flex: 0 1 14rem;
+  flex: 1 1 0;
   min-width: calc(var(--sb-control-size) + 6ch + var(--sb-toolbar-gap));
-  max-width: min(24rem, 45vw);
+  max-width: none;
   height: 100%;
   border: 0;
   border-radius: var(--sb-button-radius);
@@ -2968,7 +2968,6 @@ body.sb2-frontend .equalizer-profile-row {
 body.sb2-frontend .equalizer-profile-controls { display: grid; min-width: 0; gap: var(--sb-space-025); }
 body.sb2-frontend .equalizer-profile-slots { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: var(--sb-space-025); min-width: 0; }
 body.sb2-frontend .equalizer-profile-slot { width: 100%; min-width: 0; height: var(--sb-control-size); padding: 0; font-family: var(--mono-font-family); font-variant-numeric: tabular-nums; }
-body.sb2-frontend .equalizer-profile-save { width: 100% !important; min-width: 0 !important; }
 body.sb2-frontend .options-equalizer-panel > .options-field { max-width: none; width: 100%; }
 body.sb2-frontend .options-equalizer-panel > .equalizer-profile-status { color: var(--muted); }
 body.sb2-frontend .options-equalizer-panel > .equalizer-profile-status:empty { display: none; }
@@ -3010,5 +3009,4 @@ body.sb2-frontend .options-panel .options-subpanel-title { font-size: 1rem; }
   body.sb2-frontend .options-nav-item .ui-icon { display: none; }
   body.sb2-frontend .equalizer-profile-row { grid-template-columns: minmax(0, 1fr); }
   body.sb2-frontend .equalizer-profile-label { display: none; }
-  body.sb2-frontend .equalizer-profile-save { width: 100% !important; }
 }

@@ -110,11 +110,11 @@ test('auto-resize widths shrink to largest item and saved manual widths still ap
   // Column shrinks to largest item: long title is wider than short title
   assert.ok(long[1] > short[1], `long (${long[1]}) should be wider than short (${short[1]})`);
 
-  // Tight viewports match baseline largest items snugly
-  const tightShort = readWidths({ rowValues: [{ ...shared, title: 'Short' }], width: 180 });
-  const tightLong = readWidths({ rowValues: [{ ...shared, title: 'A much longer song title' }], width: 294 });
-  assert.equal(tightShort[1], 39, 'short title column should shrink to largest item (39px)');
-  assert.equal(tightLong[1], 153, 'long title column should size to largest item (153px)');
+  // Tight viewports match baseline largest items snugly (1rem each side = 32px)
+  const tightShort = readWidths({ rowValues: [{ ...shared, title: 'Short' }], width: 240 });
+  const tightLong = readWidths({ rowValues: [{ ...shared, title: 'A much longer song title' }], width: 386 });
+  assert.equal(tightShort[1], 62, 'short title column should shrink to largest item (62px)');
+  assert.equal(tightLong[1], 176, 'long title column should size to largest item (176px)');
 
   const manuallySized = readWidths({ rowValues: [{ ...shared, title: 'Short' }], columnWidths: { title: 220 } });
   assert.equal(manuallySized[1], 220);
@@ -152,7 +152,7 @@ test('auto-resize dynamically adjusts columns to fit visible screen on window re
   assert.ok(expandedWidths[1] > initialWidths[1]);
   assert.ok(Math.abs(expandedWidths.reduce((sum, width) => sum + width, 0) - 1170) < 0.05);
   // Fixed column remains at minimum
-  assert.equal(expandedWidths[0], 15);
+  assert.equal(expandedWidths[0], 38);
 
   // Resize window narrower: columns shrink to fit visible screen
   playlistContent.clientWidth = 600;
@@ -160,7 +160,7 @@ test('auto-resize dynamically adjusts columns to fit visible screen on window re
   const compactWidths = readWidths();
   assert.ok(compactWidths[1] < expandedWidths[1]);
   assert.ok(Math.abs(compactWidths.reduce((sum, width) => sum + width, 0) - 570) < 0.05);
-  assert.equal(compactWidths[0], 15);
+  assert.equal(compactWidths[0], 38);
 });
 
 test('saved manual column widths keep their proportions when the viewport changes', () => {
@@ -200,10 +200,64 @@ test('narrow desktop playlist with saved column widths preserves minimums withou
     columnWidths: { game: 220 },
     width: 260,
   });
-  // Title column must preserve its header minimum (39px) and never turn negative (e.g. -68px)
+  // Title column must preserve its header minimum (62px) and never turn negative (e.g. -68px)
   assert.ok(widths.every(w => w > 0), `all widths must be positive: ${widths}`);
-  assert.equal(widths[0], 15, 'index column at minimum');
-  assert.equal(widths[1], 39, 'title column keeps header minimum');
+  assert.equal(widths[0], 38, 'index column at minimum');
+  assert.equal(widths[1], 62, 'title column keeps header minimum');
   assert.equal(widths[2], 220, 'game column keeps saved width');
-  assert.equal(widths[3], 63, 'timestamp column at minimum');
+  assert.equal(widths[3], 86, 'timestamp column at minimum');
+});
+
+test('partial saved columnWidths do not cause a single newly-visible column to fill the width', () => {
+  const definitions = [
+    { id: 'index', label: '#', weight: 0.15 },
+    { id: 'title', label: 'TITLE', weight: 1.45 },
+    { id: 'game', label: 'GAME', weight: 1.05 },
+    { id: 'artist', label: 'ARTIST', weight: 1.0 },
+  ];
+  const order = definitions.map(({ id }) => id);
+  const headers = new Map(definitions.map(column => [column.id, {
+    dataset: { column: column.id, label: column.label },
+    hidden: false,
+    style: {},
+    getBoundingClientRect: () => ({ height: 14 }),
+  }]));
+  const rows = [{
+    getClientRects: () => [{}],
+    querySelector: sel => ({
+      dataset: { column: sel.match(/data-column="([^"]+)/)[1] },
+      textContent: { index: '1', title: 'Opening Theme', game: 'Chrono Trigger', artist: 'Yasunori Mitsuda' }[sel.match(/data-column="([^"]+)/)[1]],
+      hidden: false,
+      style: {},
+    }),
+    querySelectorAll: () => [],
+  }];
+  const style = new Map();
+  const headCells = { querySelector: sel => headers.get(sel.match(/data-column="([^"]+)/)[1]) };
+  const context = vm.createContext({
+    page: { isConnected: true },
+    isDesktop: () => true,
+    playlistPane: { hidden: false },
+    playlistContent: { clientWidth: 1200, scrollLeft: 0, querySelectorAll: () => rows },
+    playlistColumnHeadCells: headCells,
+    playlistColumnHead: { querySelector: () => ({ getBoundingClientRect: () => ({ width: 0, height: 14 }) }) },
+    playlistColumnOrder: order,
+    PLAYLIST_COLUMN_DEFINITIONS: definitions,
+    playlistColumnVisibility: { index: true, title: true, game: true, artist: true, favorite: false },
+    // Previously saved widths for 3 columns, missing newly-shown artist
+    playlistColumnWidths: { index: 45, title: 180, game: 150 },
+    view: 'all',
+    library: { style: { setProperty: (key, value) => style.set(key, value) } },
+    getComputedStyle: el => el === headCells ? { columnGap: '4px' } : {},
+    measurePlaylistColumnText: (_el, text) => text.length * 6,
+    window: { SBPresentation: {} },
+    syncPlaylistHeaderScroll() {},
+  });
+  vm.runInContext(layout, context);
+  context.updatePlaylistColumnLayout();
+  const widths = style.get('--sb-column-template').split(' ').map(v => Number.parseFloat(v));
+  // Title and Game must share the expanded viewport instead of dumping all space into Artist
+  assert.ok(widths[1] > 180, `title (${widths[1]}) should expand proportionally`);
+  assert.ok(widths[2] > 150, `game (${widths[2]}) should expand proportionally`);
+  assert.ok(widths[1] > widths[3], `title (${widths[1]}) should stay wider than artist (${widths[3]})`);
 });

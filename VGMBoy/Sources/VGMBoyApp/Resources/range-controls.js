@@ -63,6 +63,24 @@
         shell.querySelector('.range-slider-track')?.prepend(zero);
       }
       if (input.dataset.vgmRangeControlBound !== 'true') {
+        let dragPointerId = null;
+        let dragStartX = 0;
+        const clearDrag = () => {
+          dragPointerId = null;
+          shell.classList.remove('is-dragging');
+        };
+        input.addEventListener('pointerdown', event => {
+          if (event.button !== 0) return;
+          dragPointerId = event.pointerId;
+          dragStartX = event.clientX;
+        });
+        input.addEventListener('pointermove', event => {
+          if (dragPointerId !== event.pointerId) return;
+          if (Math.abs(event.clientX - dragStartX) >= 3) shell.classList.add('is-dragging');
+        });
+        input.addEventListener('pointerup', clearDrag);
+        input.addEventListener('pointercancel', clearDrag);
+        input.addEventListener('blur', clearDrag);
         input.addEventListener('input', () => sync(input));
         input.addEventListener('change', () => sync(input));
         input.dataset.vgmRangeControlBound = 'true';

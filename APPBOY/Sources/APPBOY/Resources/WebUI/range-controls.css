@@ -69,9 +69,7 @@
   box-shadow: var(--range-focus-shadow, var(--range-thumb-shadow, none));
 }
 
-.range-slider > input[type="range"]:active + .range-slider-track .range-slider-fill,
-.range-slider > input[type="range"]:active + .range-slider-track .range-slider-thumb,
-.range-slider:focus-within .range-slider-fill,
-.range-slider:focus-within .range-slider-thumb {
+.range-slider.is-dragging .range-slider-fill,
+.range-slider.is-dragging .range-slider-thumb {
   transition: none;
 }

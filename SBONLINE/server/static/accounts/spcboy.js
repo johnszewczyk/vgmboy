@@ -114,10 +114,10 @@
   let playlistColumnOrder = [...new Set([...(Array.isArray(savedOrder) ? savedOrder.filter(id => columnIds.includes(id)) : []), ...columnIds])];
   let playlistColumnWidths = storage.get("columnWidths", {});
   if (!playlistColumnWidths || typeof playlistColumnWidths !== "object" || Array.isArray(playlistColumnWidths)) playlistColumnWidths = {};
-  if (!storage.get("columnAutoResizeV2", false)) {
+  if (!storage.get("columnAutoResizeV3", false)) {
     playlistColumnWidths = {};
     storage.set("columnWidths", {});
-    storage.set("columnAutoResizeV2", true);
+    storage.set("columnAutoResizeV3", true);
   }
   let playlistColumnLayoutFrame = 0;
   let playlistColumnResize = null;
@@ -341,6 +341,11 @@
     });
     const gap = parseFloat(getComputedStyle(playlistColumnHeadCells).columnGap) || 0;
     const inset = parseFloat(getComputedStyle(playlistContent).paddingLeft) || 0;
+    const rootFontSize = typeof document !== "undefined" && document.documentElement
+      ? (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16)
+      : 16;
+    const columnSidePad = rootFontSize;
+    const columnHorizontalPad = 2 * columnSidePad;
     const favoriteWidth = playlistColumnVisibility.favorite
       ? playlistColumnHead.querySelector('[data-column="favorite"]').getBoundingClientRect().width : 0;
     const available = Math.max(0, playlistContent.clientWidth - 2*inset - favoriteWidth - 2*gap);
@@ -348,31 +353,44 @@
 
     function measureMax(column, header) {
       const headerText = header?.dataset.label || column.label || '';
-      const texts = [headerText];
+      const headerStyle = getComputedStyle(header);
+      const headerWidth = (typeof window !== 'undefined' && window.SBPresentation?.measureTexts)
+        ? window.SBPresentation.measureTexts([headerText], headerStyle)
+        : measurePlaylistColumnText(header, headerText);
+      const texts = [];
+      let sampleCell = null;
       for (const row of rows) {
-        const text = row.querySelector(`[data-column="${column.id}"]`)?.textContent.trim();
+        const cell = row.querySelector(`[data-column="${column.id}"]`);
+        if (!sampleCell && cell) sampleCell = cell;
+        const text = cell?.textContent.trim();
         if (text && text !== '—' && text !== '-') texts.push(text);
       }
-      let maxTextWidth = 0;
-      if (typeof window !== 'undefined' && window.SBPresentation?.measureTexts) {
-        maxTextWidth = window.SBPresentation.measureTexts(texts, getComputedStyle(header));
-      } else {
-        for (const t of texts) {
-          maxTextWidth = Math.max(maxTextWidth, measurePlaylistColumnText(header, t));
+      let cellTextWidth = 0;
+      if (texts.length) {
+        const cellStyle = sampleCell ? getComputedStyle(sampleCell) : headerStyle;
+        if (typeof window !== 'undefined' && window.SBPresentation?.measureTexts) {
+          cellTextWidth = window.SBPresentation.measureTexts(texts, cellStyle);
+        } else {
+          const measureTarget = sampleCell || header;
+          for (const t of texts) {
+            cellTextWidth = Math.max(cellTextWidth, measurePlaylistColumnText(measureTarget, t));
+          }
         }
       }
+      const maxTextWidth = Math.max(headerWidth, cellTextWidth);
       const baseMin = column.id === 'index' ? (header.getBoundingClientRect().height || 14) : 0;
-      return Math.ceil(Math.max(baseMin, maxTextWidth + 2 * gap + 1));
+      return Math.ceil(Math.max(baseMin, maxTextWidth + columnHorizontalPad));
     }
 
     const savedWidths = columns.map(column => Number(playlistColumnWidths[column.id]));
     const hasSavedWidth = savedWidths.map(width => Number.isFinite(width) && width > 0);
+    const savedCount = hasSavedWidth.filter(Boolean).length;
     const allWidthsSaved = hasSavedWidth.length > 0 && hasSavedWidth.every(Boolean);
 
     const headerMins = columns.map(column => {
       const header = playlistColumnHeadCells.querySelector(`[data-column="${column.id}"]`);
       return Math.ceil(Math.max(column.id === 'index' ? (header.getBoundingClientRect().height || 14) : 0,
-        measurePlaylistColumnText(header, header.dataset.label || column.label) + 2*gap + 1));
+        measurePlaylistColumnText(header, header.dataset.label || column.label) + columnHorizontalPad));
     });
 
     let widths;
@@ -387,14 +405,18 @@
       const totalPreference = preferences.reduce((sum, pref) => sum + pref, 0);
       widths = columns.map((column, index) => headerMins[index] + (totalPreference ? flexibleSpace * preferences[index] / totalPreference : 0));
     } else {
-      // Auto-resize mode: baseline is each column's natural largest item
+      // Auto-resize mode: baseline is each column's natural largest item + 1rem on either side.
+      // When partial saved widths exist from resizing another playlist view (savedCount > 1),
+      // treat all flexible columns as expandable so a single newly-shown column (e.g. artist)
+      // never absorbs 100% of remaining width.
       const naturalWidths = columns.map(column => {
         const header = playlistColumnHeadCells.querySelector(`[data-column="${column.id}"]`);
         return measureMax(column, header);
       });
+      const pinSingleManualColumn = savedCount === 1;
 
       const baseline = columns.map((column, index) => {
-        if (hasSavedWidth[index]) return Math.max(naturalWidths[index], savedWidths[index]);
+        if (hasSavedWidth[index]) return Math.max(headerMins[index], savedWidths[index]);
         return naturalWidths[index];
       });
 
@@ -404,11 +426,11 @@
       // Fixed metadata columns (index, year, length) stay snug to their largest item.
       const flexIndices = columns
         .map((col, idx) => idx)
-        .filter(idx => !hasSavedWidth[idx] && columns[idx].id !== 'index' && columns[idx].id !== 'year' && columns[idx].id !== 'length');
+        .filter(idx => !(pinSingleManualColumn && hasSavedWidth[idx]) && columns[idx].id !== 'index' && columns[idx].id !== 'year' && columns[idx].id !== 'length');
 
       const activeFlexIndices = flexIndices.length > 0
         ? flexIndices
-        : columns.map((col, idx) => idx).filter(idx => !hasSavedWidth[idx]);
+        : columns.map((col, idx) => idx).filter(idx => !(pinSingleManualColumn && hasSavedWidth[idx]));
 
       if (columnSpace >= totalBaseline && columnSpace > 0) {
         // Viewport resized wider: expand flexible columns proportionally to fit visible screen
@@ -491,7 +513,11 @@
     const cells = [...playlistColumnHeadCells.querySelectorAll('[data-column]')].filter(cell => !cell.hidden);
     const start = event.clientX, id = header.dataset.column, pointerId = event.pointerId;
     const widths = new Map(cells.map(cell => [cell.dataset.column, cell.getBoundingClientRect().width]));
-    const minimums = new Map(cells.map(cell => [cell.dataset.column, Math.ceil(Math.max(cell.dataset.column === "index" ? cell.getBoundingClientRect().height : 0, measurePlaylistColumnText(cell, cell.dataset.label) + 1 + 2*(parseFloat(getComputedStyle(playlistColumnHeadCells).columnGap)||0)))]));
+    const rootFontSize = typeof document !== "undefined" && document.documentElement
+      ? (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16)
+      : 16;
+    const columnHorizontalPad = 2 * rootFontSize;
+    const minimums = new Map(cells.map(cell => [cell.dataset.column, Math.ceil(Math.max(cell.dataset.column === "index" ? cell.getBoundingClientRect().height : 0, measurePlaylistColumnText(cell, cell.dataset.label) + columnHorizontalPad))]));
     const others = cells.filter(cell => cell !== header).map(cell => cell.dataset.column);
     const total = [...widths.values()].reduce((sum, width) => sum + width, 0);
     const minimumOther = others.reduce((sum, key) => sum + minimums.get(key), 0);
@@ -542,8 +568,7 @@
       handle.addEventListener('pointerdown', event => beginPlaylistColumnResize(event, header));
       handle.addEventListener('dblclick', event => {
         event.preventDefault(); event.stopPropagation();
-        delete playlistColumnWidths[id];
-        if (event.altKey || Object.keys(playlistColumnWidths).length <= 1) playlistColumnWidths = {};
+        playlistColumnWidths = {};
         savePlaylistColumnSettings();
       });
       header.addEventListener('dblclick', event => {

@@ -319,11 +319,12 @@ function renderPlaylistTabs() {
   syncActivePlaylistTab();
   updateSB2Titlebar();
   const tabs = Array.isArray(state.playlistTabs) ? state.playlistTabs : [];
-  const hasTabs = tabs.length > 1;
+  const hasTabs = tabs.length >= 1;
   refs.playlistTabsToolbar?.classList.toggle("is-hidden", !hasTabs);
   refs.playlistTabsToolbar?.closest(".content")?.classList.toggle("has-playlist-tabs", hasTabs);
+  if (refs.playlistAddTabButton) refs.playlistAddTabButton.disabled = tabs.length >= 64;
   if (!refs.playlistTabs) return;
-  if (tabs.length <= 1) {
+  if (!hasTabs) {
     refs.playlistTabs.replaceChildren();
     syncInteractionSelectionTarget();
     return;
@@ -5182,8 +5183,14 @@ function persistEqualizerSettings() {
   }).catch?.((error) => console.error("[SPCBoy] native equalizer settings save failed", error));
 }
 
-function markEqualizerProfileModified() {
-  refs.equalizerProfileStatus.textContent = "Unsaved changes";
+function syncActiveEqualizerProfile() {
+  state.activeEqualizerProfileIndex = uiApp.normalizeEqualizerProfileIndex(state.activeEqualizerProfileIndex);
+  state.equalizerProfiles = uiApp.normalizeEqualizerProfiles(state.equalizerProfiles);
+  state.equalizerProfiles[state.activeEqualizerProfileIndex] = {
+    enabled: Boolean(state.equalizerEnabled),
+    bandGains: [...state.equalizerBandGains]
+  };
+  if (refs.equalizerProfileStatus) refs.equalizerProfileStatus.textContent = "";
 }
 
 function syncEqualizerControls() {
@@ -5210,27 +5217,17 @@ function selectEqualizerProfile(index) {
   const profile = state.equalizerProfiles[state.activeEqualizerProfileIndex];
   state.equalizerEnabled = profile.enabled;
   state.equalizerBandGains = [...profile.bandGains];
-  refs.equalizerProfileStatus.textContent = `Loaded Profile ${state.activeEqualizerProfileIndex + 1}`;
+  if (refs.equalizerProfileStatus) refs.equalizerProfileStatus.textContent = "";
   persistSettings();
   sendEqualizerSettings();
   syncEqualizerControls();
 }
 
-function saveEqualizerProfile() {
-  state.activeEqualizerProfileIndex = uiApp.normalizeEqualizerProfileIndex(state.activeEqualizerProfileIndex);
-  state.equalizerProfiles = uiApp.normalizeEqualizerProfiles(state.equalizerProfiles);
-  state.equalizerProfiles[state.activeEqualizerProfileIndex] = {
-    enabled: Boolean(state.equalizerEnabled),
-    bandGains: [...state.equalizerBandGains]
-  };
-  refs.equalizerProfileStatus.textContent = `Saved Profile ${state.activeEqualizerProfileIndex + 1}`;
-  persistSettings();
-}
-
 function setEqualizerEnabled(enabled) {
   state.equalizerEnabled = Boolean(enabled);
-  markEqualizerProfileModified();
+  syncActiveEqualizerProfile();
   persistEqualizerSettings();
+  persistSettings();
   sendEqualizerSettings();
   syncEqualizerControls();
 }
@@ -5238,16 +5235,18 @@ function setEqualizerEnabled(enabled) {
 function setEqualizerBandGain(index, gain) {
   if (!state.equalizerBandGains[index]) state.equalizerBandGains[index] = 0;
   state.equalizerBandGains[index] = uiApp.normalizeEqualizerGain(gain);
-  markEqualizerProfileModified();
+  syncActiveEqualizerProfile();
   persistEqualizerSettings();
+  persistSettings();
   sendEqualizerSettings();
   syncEqualizerControls();
 }
 
 function resetEqualizer() {
   state.equalizerBandGains = state.equalizerBandGains.map(() => 0);
-  markEqualizerProfileModified();
+  syncActiveEqualizerProfile();
   persistEqualizerSettings();
+  persistSettings();
   sendEqualizerSettings();
   syncEqualizerControls();
 }
@@ -5970,7 +5969,6 @@ uiApp.ui = {
   setEqualizerEnabled,
   setEqualizerBandGain,
   selectEqualizerProfile,
-  saveEqualizerProfile,
   resetEqualizer,
   setAppVolume,
   setToolbarVolumePopoverOpen,

@@ -169,7 +169,13 @@ refs.equalizerEnabledCheckbox.addEventListener("change", (event) => {
 refs.equalizerProfileButtons.forEach((button) => {
   button.addEventListener("click", () => app.ui.selectEqualizerProfile(button.dataset.equalizerProfile));
 });
-refs.equalizerProfileSaveButton.addEventListener("click", () => app.ui.saveEqualizerProfile());
+refs.playlistAddTabButton?.addEventListener("click", () => {
+  app.ui.createPlaylistTab({ duplicateActive: false })
+    .then(() => {
+      if (refs.sidebarSearchInput && !refs.sidebar?.hidden) refs.sidebarSearchInput.focus();
+    })
+    .catch((error) => console.error("[SPCBoy] new playlist tab failed", error));
+});
 refs.equalizerBandInputs.forEach((input, index) => {
   input.addEventListener("input", (event) => app.ui.setEqualizerBandGain(index, event.target.value));
 });
