@@ -147,6 +147,7 @@ body.sbonline-site.spcboy-body select { appearance: none; background-image: none
   body.spcboy-body .spcboy-column-head { box-sizing: border-box; column-gap: 0; padding-inline: var(--sb-inset); }
   body.spcboy-body .spcboy-column-head > div { box-sizing: border-box; padding-inline: var(--sb-gap); }
   body.spcboy-body .spcboy-column-head [data-column] { overflow: visible; box-sizing: border-box; }
+  body.spcboy-body .spcboy-playlist-content .spcboy-track > [data-column] { padding-inline: var(--sb-gap); }
   body.spcboy-body .spcboy-column-head [data-column][hidden],
   body.spcboy-body .spcboy-track [data-column][hidden] { display: none; }
   body.spcboy-body .spcboy-playlist-content :is(.spcboy-track-year,.spcboy-track-dumper) { font: inherit; }
