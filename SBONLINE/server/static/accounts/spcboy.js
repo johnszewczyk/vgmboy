@@ -55,12 +55,8 @@
   const previousButton = document.querySelector("#spcboy-previous");
   const nextButton = document.querySelector("#spcboy-next");
   const tabs = [...document.querySelectorAll(".spcboy-tabs [data-view]")];
-  const tabsNav = document.querySelector(".spcboy-tabs");
-  const tabsIndicator = document.querySelector(".spcboy-tabs-indicator");
   const foldAllButton = document.querySelector("#spcboy-fold-all");
-  const sidebarIndicator = document.querySelector(".spcboy-sidebar-indicator");
   const playlistPane = document.querySelector("#spcboy-playlist-pane");
-  const playlistIndicator = document.querySelector(".spcboy-playlist-indicator");
   const playlistColumnHead = document.querySelector(".spcboy-column-head");
   const playlistColumnHeadCells = playlistColumnHead?.querySelector(".spcboy-column-head > div");
   const playlistColumnControls = [...document.querySelectorAll("[data-spcboy-column]")];
@@ -193,10 +189,6 @@
   let selectedGameKey = null;
   let nowPlayingTimer = null;
   const desktopLayout = window.matchMedia("(min-width: 781px)");
-  let selectionIndicatorFrame = 0;
-  let lastPlaylistIndicatorTrackId = null;
-  let hoveredSidebarItem = null;
-  let hoveredPlaylistRow = null;
   let cardSwipeReady = false;
   let favoritesChangedExternally = false;
   document.addEventListener('site:favorites-updated', event => {
@@ -268,11 +260,6 @@
 
   function isDesktop() {
     return desktopLayout.matches;
-  }
-
-  function placeMobileSettingsPages() {
-    // Mobile uses its own dedicated markup in spcboy_mobile_shell.html;
-    // desktop settings pages permanently remain in #drawer-options.
   }
 
   function applyPlaylistColumnVisibility() {
@@ -563,76 +550,6 @@
       loadingNotice.hidden = true;
       delete loadingNotice.dataset.loadingType;
     }
-  }
-
-  function positionSelectionIndicators() {
-    selectionIndicatorFrame = 0;
-    if (!page.isConnected) return;
-    const activeTab = tabs.find((tab) => tab.classList.contains("is-active"));
-    if (activeTab && tabsNav && tabsIndicator) {
-      const navRect = tabsNav.getBoundingClientRect();
-      const tabRect = activeTab.getBoundingClientRect();
-      tabsIndicator.style.width = `${tabRect.width}px`;
-      tabsIndicator.style.transform = `translate3d(${tabRect.left - navRect.left}px, 0, 0)`;
-    }
-
-    if (!isDesktop()) {
-      hoveredSidebarItem = null;
-      hoveredPlaylistRow = null;
-      if (sidebarIndicator) sidebarIndicator.style.opacity = "0";
-      if (playlistIndicator) playlistIndicator.style.opacity = "0";
-      lastPlaylistIndicatorTrackId = null;
-      return;
-    }
-
-    const selectedSummary = trackList.querySelector(".spcboy-game-row:not([hidden]) .spcboy-game.is-selected > summary");
-    const selectedSidebarItem = isDesktop() && hoveredSidebarItem?.isConnected && hoveredSidebarItem.getClientRects().length
-      ? hoveredSidebarItem
-      : !isDesktop()
-      ? trackList.querySelector('.spcboy-track[aria-current="true"]:not([hidden])') || selectedSummary
-      : selectedSummary;
-    if (selectedSidebarItem && sidebarIndicator) {
-      const treeRect = document.querySelector(".spcboy-tree").getBoundingClientRect();
-      const itemRect = selectedSidebarItem.getBoundingClientRect();
-      if (treeRect.width && treeRect.height && itemRect.bottom > treeRect.top && itemRect.top < treeRect.bottom) {
-        sidebarIndicator.style.width = `${itemRect.width}px`;
-        sidebarIndicator.style.height = `${itemRect.height}px`;
-        sidebarIndicator.style.transform = `translate3d(${itemRect.left - treeRect.left}px, ${itemRect.top - treeRect.top + document.querySelector(".spcboy-tree").scrollTop}px, 0)`;
-        sidebarIndicator.style.opacity = "1";
-      } else sidebarIndicator.style.opacity = "0";
-    } else if (sidebarIndicator) sidebarIndicator.style.opacity = "0";
-
-    const selectedTrack = playlistContent.querySelector('.spcboy-track[aria-current="true"]');
-    const activeTrack = isDesktop() && hoveredPlaylistRow?.isConnected && hoveredPlaylistRow.getClientRects().length
-      ? hoveredPlaylistRow.querySelector(".spcboy-track")
-      : selectedTrack;
-    if (activeTrack && playlistPane && playlistIndicator && !playlistPane.hidden) {
-      const paneRect = playlistPane.getBoundingClientRect();
-      const trackRect = (activeTrack.closest(".spcboy-track-row") || activeTrack).getBoundingClientRect();
-      if (paneRect.width && paneRect.height && trackRect.bottom > paneRect.top && trackRect.top < paneRect.bottom) {
-        if (isDesktop() && currentTrack?.id && currentTrack.id !== lastPlaylistIndicatorTrackId) {
-          playlistIndicator.classList.remove("is-select-fading");
-          void playlistIndicator.offsetWidth;
-          playlistIndicator.classList.add("is-select-fading");
-        }
-        lastPlaylistIndicatorTrackId = currentTrack?.id ?? null;
-        playlistIndicator.style.width = `${trackRect.width}px`;
-        playlistIndicator.style.height = `${trackRect.height}px`;
-        playlistIndicator.style.transform = `translate3d(${trackRect.left - paneRect.left}px, ${trackRect.top - paneRect.top}px, 0)`;
-        playlistIndicator.style.opacity = "1";
-      } else {
-        lastPlaylistIndicatorTrackId = null;
-        playlistIndicator.style.opacity = "0";
-      }
-    } else if (playlistIndicator) {
-      lastPlaylistIndicatorTrackId = null;
-      playlistIndicator.style.opacity = "0";
-    }
-  }
-
-  function scheduleSelectionIndicators() {
-    if (selectionIndicatorFrame) return;
-    selectionIndicatorFrame = window.requestAnimationFrame(positionSelectionIndicators);
   }
 
   function formatTime(seconds) {
@@ -1581,7 +1498,6 @@
     captureWorkspace();
     if (isDesktop()) renderDesktopPlaylist();
     cmd?.complete(selectedEntry.loaded ? "hydrated-cached" : "hydration-started");
-    scheduleSelectionIndicators();
   }
 
   function syncResponsiveLists() {
@@ -1649,7 +1565,6 @@
     }
     placeSearchMore();
     schedulePlaylistColumnLayout();
-    scheduleSelectionIndicators();
   }
 
   function renderDesktopCollection() {
@@ -1737,7 +1652,6 @@
         : "No matching tracks.";
       playlistContent.append(playlistEmpty);
       schedulePlaylistColumnLayout();
-      scheduleSelectionIndicators();
       return;
     }
 
@@ -1751,7 +1665,6 @@
       }
     }
     schedulePlaylistColumnLayout();
-    scheduleSelectionIndicators();
   }
 
   function renderFavorites() {
@@ -1942,7 +1855,6 @@
       if (view === "recent") renderRecents();
       else renderFavorites();
       placeSearchMore();
-      scheduleSelectionIndicators();
       return;
     }
     let visibleTracks = 0;
@@ -2018,7 +1930,6 @@
     }
     placeSearchMore();
     schedulePlaylistColumnLayout();
-    scheduleSelectionIndicators();
   }
 
   function scheduleCatalogSearch() {
@@ -2052,7 +1963,6 @@
     syncCurrentTrackRows(track.id, true);
 
     if (view === "recent") applyFilters();
-    scheduleSelectionIndicators();
 
     if (startPlayback) {
       try {
@@ -2119,13 +2029,9 @@
     window.SitePlayer?.playPlaylist(playlist, { shuffle: true });
   });
   desktopLayout.addEventListener("change", () => {
-    placeMobileSettingsPages();
     setMobileAppPage(mobileAppPage, { syncView: false });
     syncSidebarAlbumFavorites();
     syncViewButtons();
-    hoveredSidebarItem = null;
-    hoveredPlaylistRow = null;
-    lastPlaylistIndicatorTrackId = null;
     syncResponsiveLists();
     if (!isDesktop()) {
       renderMobileNowPlaying(window.SitePlayer?.getCurrentTrack?.() || currentTrack);
@@ -2135,7 +2041,6 @@
     }
     if (search.value.trim()) scheduleCatalogSearch();
     schedulePlaylistColumnLayout();
-    scheduleSelectionIndicators();
   });
   foldAllButton?.addEventListener("click", () => {
     const anyOpen = systemRecords.some((rec) => rec.el.open)
@@ -2156,43 +2061,8 @@
         if (isDesktop()) ensureConsoleContentRendered(rec);
       }
     }
-    hoveredSidebarItem = null;
-    scheduleSelectionIndicators();
   });
   const sidebarTree = document.querySelector(".spcboy-tree");
-  sidebarTree?.addEventListener("pointermove", (event) => {
-    if (event.pointerType === "touch") {
-      if (hoveredSidebarItem) {
-        hoveredSidebarItem = null;
-        scheduleSelectionIndicators();
-      }
-      return;
-    }
-    const target = event.target instanceof Element ? event.target.closest(".spcboy-system > summary, .spcboy-game > summary, .spcboy-track") : null;
-    if (target !== hoveredSidebarItem) {
-      hoveredSidebarItem = target;
-      scheduleSelectionIndicators();
-    }
-  }, { passive: true });
-  sidebarTree?.addEventListener("pointerleave", () => { hoveredSidebarItem = null; scheduleSelectionIndicators(); });
-  sidebarTree?.addEventListener("scroll", scheduleSelectionIndicators, { passive: true });
-  playlistContent?.addEventListener("pointermove", (event) => {
-    if (event.pointerType === "touch") {
-      if (hoveredPlaylistRow) {
-        hoveredPlaylistRow = null;
-        scheduleSelectionIndicators();
-      }
-      return;
-    }
-    const target = event.target instanceof Element ? event.target.closest(".spcboy-track")?.closest(".spcboy-track-row") : null;
-    if (target !== hoveredPlaylistRow) {
-      hoveredPlaylistRow = target;
-      scheduleSelectionIndicators();
-    }
-  }, { passive: true });
-  playlistContent?.addEventListener("pointerleave", () => { hoveredPlaylistRow = null; scheduleSelectionIndicators(); });
-  playlistContent?.addEventListener("scroll", scheduleSelectionIndicators, { passive: true });
-  window.addEventListener("resize", scheduleSelectionIndicators);
   for (const tab of tabs) {
     tab.addEventListener("click", () => {
       view = tab.dataset.view;
@@ -2200,7 +2070,6 @@
       if (view === "favorites" || view === "recent") selectedGameKey = null;
       syncViewButtons();
       captureWorkspace();
-      scheduleSelectionIndicators();
       if (search.value.trim()) scheduleCatalogSearch();
       else applyFilters();
       if (view === "recent") loadRecents(true);
@@ -3705,7 +3574,6 @@
       if (mobileAppPage === "recent") renderMobileRecents();
       if (mobileAppPage === "favorites") renderMobileFavorites();
     }
-    scheduleSelectionIndicators();
     if (view === "recent" && event.detail.playing && !recentLoading && recentRefreshedPlaybackId !== event.detail.playbackId) {
       recentRefreshedPlaybackId = event.detail.playbackId;
       loadRecents(true);
@@ -3937,7 +3805,6 @@
     syncViewButtons();
     syncWorkspaceHeading(workspaceLabel(activeWorkspace()));
     schedulePlaylistColumnLayout();
-    scheduleSelectionIndicators();
   });
   addWorkspaceButton.addEventListener('click', () => { openWorkspace(); search.focus(); });
   renderWorkspaces();

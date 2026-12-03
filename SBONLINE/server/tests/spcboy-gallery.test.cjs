@@ -54,7 +54,6 @@ test('mobile syncViewButtons moves workspace heading before stage in library con
 
 test('legacy Gallery view and chrome are absent from spcboy workspace', () => {
   assert.doesNotMatch(source, /function openGalleryAlbum/);
-  assert.Match ? null : null;
   assert.match(source, /\["all", "favorites", "recent"\]\.includes\(savedView\)/);
   const workspaceHtml = readFileSync(`${__dirname}/../templates/accounts/partials/spcboy_catalog_workspace.html`, 'utf8');
   assert.doesNotMatch(workspaceHtml, /data-view="gallery"/);

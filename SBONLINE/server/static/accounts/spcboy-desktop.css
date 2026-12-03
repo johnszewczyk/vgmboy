@@ -1,9 +1,5 @@
 /* Desktop-only SPCBOY layout. Loaded only at widths above the phone breakpoint. */
 
-@media (min-width: 781px) and (prefers-reduced-motion: no-preference) {
-  .spcboy-playlist-indicator.is-select-fading { animation: spcboy-playlist-select-fade var(--site-motion-duration) var(--site-motion-ease); }
-}
-
 @media (min-width: 781px) {
   /* The phone shell is a separate template partial; desktop displays only the catalog. */
   .spcboy-mobile-app-nav,
@@ -132,7 +128,6 @@
     font: 650 .62rem/1 ui-monospace, SFMono-Regular, Menlo, monospace;
   }
   .spcboy-tabs button:hover { background: var(--button-hover); }
-  .spcboy-tabs-indicator { height: 1px; }
   .spcboy-view-row { display: flex; min-width: 0; align-items: stretch; gap: .15rem; padding: 0 .3rem; border-bottom: 1px solid var(--line); background: var(--white); }
   .spcboy-view-row .spcboy-tabs { flex: 1 1 auto; }
   .spcboy-view-row .spcboy-tabs button { min-width: 1.75rem; }
@@ -293,33 +288,6 @@
   .spcboy-body .spcboy-player-status { max-width: none; min-height: 1rem; padding: 0; font-size: .62rem; }
   .spcboy-body .spcboy-player-status > span:last-child { max-width: 100%; }
   .spcboy-body .spcboy-playback-clock { font-size: .62rem; }
-}
-
-@media (min-width: 781px) {
-  .spcboy-body .spcboy-library.is-card-view {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: var(--spcboy-toolbar-height) minmax(0, 1fr);
-    height: 100%;
-    min-height: 0;
-    overflow: hidden;
-  }
-  .spcboy-body .spcboy-library.is-card-view .spcboy-sidebar { display: contents; }
-  .spcboy-body .spcboy-library.is-card-view .spcboy-toolbar { grid-row: 1; grid-column: 1; }
-  .spcboy-body .spcboy-library.is-card-view .spcboy-tree { display: none; }
-  .spcboy-body .spcboy-library.is-card-view .spcboy-stage {
-    display: grid;
-    grid-row: 2;
-    grid-column: 1;
-    grid-template-rows: minmax(0, 1fr);
-    min-height: 0;
-    overflow: hidden;
-  }
-  .spcboy-body .spcboy-library.is-card-view .spcboy-card-panel {
-    grid-row: 1;
-    grid-column: 1;
-    min-height: 0;
-    height: 100%;
-  }
 }
 
 @media (min-width: 781px) {
