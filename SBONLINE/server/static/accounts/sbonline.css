@@ -57,8 +57,8 @@ body.spcboy-body .spcboy-media-card-title { color: var(--ink); }
 .sbonline-volume-panel output { color: var(--blue); font: var(--sb-chrome-font); }
 @media (min-width: 781px) {
   body.spcboy-body #spcboy-library { grid-template: minmax(0,1fr) / var(--sb-sidebar-width) minmax(0,1fr); height: 100%; gap: 1px; background: var(--line); }
-  body.spcboy-body #spcboy-library .spcboy-sidebar { display: grid; grid-area: 1/1; grid-template-rows: var(--sb-toolbar-height) var(--sb-toolbar-height) minmax(0,1fr); border: 0; min-height: 0; background: var(--paper); }
-  body.spcboy-body #spcboy-library .spcboy-toolbar { display: flex; grid-area: 2/1; height: var(--sb-toolbar-height); min-height: 0; border: 0; background: var(--paper); }
+  body.spcboy-body #spcboy-library .spcboy-sidebar { display: grid; grid-area: 1/1; grid-template-rows: var(--sb-toolbar-height) calc(var(--sb-control) + var(--sb-inset)) minmax(0,1fr); border: 0; min-height: 0; background: var(--paper); }
+  body.spcboy-body #spcboy-library .spcboy-toolbar { display: flex; grid-area: 2/1; height: calc(var(--sb-control) + var(--sb-inset)); min-height: 0; padding: 0 var(--sb-inset) var(--sb-inset); border: 0; background: var(--paper); }
   body.spcboy-body .sbonline-transport-toolbar { position: relative; display: flex; grid-area: 1/1; background: var(--paper); }
   body.spcboy-body .sbonline-transport-toolbar :is(.spcboy-transport,.sbonline-playback-options,.site-player-actions-slot) { display: contents; }
   body.spcboy-body .sbonline-transport-toolbar > .sbonline-playback-options .sbonline-volume,
@@ -71,8 +71,8 @@ body.spcboy-body .spcboy-media-card-title { color: var(--ink); }
   body.spcboy-body #spcboy-stage > .sbonline-playlist-heading { display: flex; grid-area: 1/1; height: var(--sb-toolbar-height); min-width: 0; background: var(--paper); }
   body.spcboy-body #spcboy-stage > .sbonline-playlist-heading .site-player-actions-slot { display: contents; }
   body.spcboy-body #spcboy-stage > :is(.spcboy-playlist-pane,.spcboy-card-panel) { grid-area: 2/1; height: 100%; min-height: 0; }
-  body.spcboy-body .spcboy-playlist-pane { grid-template-rows: var(--sb-toolbar-height) minmax(0,1fr); }
-  body.spcboy-body .spcboy-column-head { height: var(--sb-toolbar-height); min-height: 0; border: 0; background: var(--paper); color: var(--muted); font: var(--sb-chrome-font); }
+  body.spcboy-body .spcboy-playlist-pane { grid-template-rows: calc(var(--sb-control) + var(--sb-inset)) minmax(0,1fr); }
+  body.spcboy-body .spcboy-column-head { height: calc(var(--sb-control) + var(--sb-inset)); min-height: 0; padding: 0 var(--sb-inset) var(--sb-inset); border: 0; background: var(--paper); color: var(--muted); font: var(--sb-chrome-font); }
   body.spcboy-body .spcboy-column-head > div { gap: var(--sb-gap); }
   body.spcboy-body .spcboy-column-head > div > span, body.spcboy-body .spcboy-column-head > span { display: flex; align-items: center; height: var(--sb-control); min-height: 0; padding: 0 var(--sb-header-text-pad); border-radius: var(--sb-radius); background: var(--button-bg); }
   body.spcboy-body .spcboy-column-head > div > [data-column="index"] { padding: 0 var(--sb-header-symbol-pad); }
@@ -83,7 +83,7 @@ body.spcboy-body .spcboy-media-card-title { color: var(--ink); }
   body.spcboy-body .spcboy-playlist-content .spcboy-favorite,
   body.spcboy-body .spcboy-tree .spcboy-album-favorite { min-height: 0; height: 1.15em; width: 100%; padding: 0; border: 0; background: transparent; font-size: var(--sb-playlist-font-size); }
   body.spcboy-body .spcboy-playlist-content .spcboy-favorite svg { width: 1.6ch; height: 1.6ch; }
-  body.spcboy-body .spcboy-playlist-group-title { margin: var(--sb-gap) 0; padding: var(--sb-gap) calc(2 * var(--sb-gap)); border-radius: var(--sb-radius); background: var(--surface-raised); color: var(--muted); font: var(--sb-chrome-font); }
+  body.spcboy-body .spcboy-playlist-group-title { margin: 0 0 var(--sb-gap); padding: var(--sb-gap) calc(2 * var(--sb-gap)); border-radius: var(--sb-radius); background: var(--surface-raised); color: var(--muted); font: var(--sb-chrome-font); }
   body.spcboy-body .spcboy-library-state { position: static; grid-area: library; display: flex; align-items: center; width: auto; height: 100%; min-width: 0; clip: auto; clip-path: none; margin: 0; padding: 0 calc(2 * var(--sb-gap)); overflow: hidden; white-space: nowrap; border-right: 1px solid var(--line); color: var(--muted); font: var(--sb-chrome-font); text-transform: uppercase; }
   body.spcboy-body .spcboy-player.site-player-dock { grid-template-columns: calc(var(--sb-sidebar-width) + 1px) auto minmax(0,1fr) auto; grid-template-areas: "library status main clock"; padding: 0; column-gap: 0; }
   body.spcboy-body .spcboy-player-main { padding-inline: calc(2 * var(--sb-gap)); }
@@ -143,7 +143,7 @@ body.sbonline-site.spcboy-body select { appearance: none; background-image: none
 /* Header and body share the same insets and column geometry. Keep handles
    outside label clipping and apply column preferences only on desktop. */
 @media (min-width: 781px) {
-  body.spcboy-body .spcboy-column-head { box-sizing: border-box; column-gap: 0; padding-inline: var(--sb-inset); }
+  body.spcboy-body .spcboy-column-head { box-sizing: border-box; column-gap: 0; padding: 0 var(--sb-inset) var(--sb-inset); }
   body.spcboy-body .spcboy-column-head > div { box-sizing: border-box; padding-inline: var(--sb-gap); }
   body.spcboy-body .spcboy-column-head [data-column] { overflow: visible; box-sizing: border-box; }
   body.spcboy-body .spcboy-playlist-content .spcboy-track > [data-column] { padding-inline: var(--sb-gap); }

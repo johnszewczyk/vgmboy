@@ -1,4 +1,13 @@
 /* One SB2 charcoal/cyan system for player and account pages. */
+@property --sb-unit { syntax: "<length>"; inherits: true; initial-value: 3px; }
+@property --sb-inset { syntax: "<length>"; inherits: true; initial-value: 3px; }
+@property --sb-gap { syntax: "<length>"; inherits: true; initial-value: 3px; }
+@property --sb-radius { syntax: "<length>"; inherits: true; initial-value: 5px; }
+@property --sb-control { syntax: "<length>"; inherits: true; initial-value: 23px; }
+@property --sb-header-text-pad { syntax: "<length>"; inherits: true; initial-value: 14px; }
+@property --sb-header-symbol-pad { syntax: "<length>"; inherits: true; initial-value: 14px; }
+@property --sb-toolbar-height { syntax: "<length>"; inherits: true; initial-value: 29px; }
+
 body.sbonline-site {
   color-scheme: dark;
   --paper: #090b0f; --white: #111419; --ink: #b6b7dc; --muted: #858aa7;
@@ -25,13 +34,13 @@ body.sbonline-site {
   --sb-inset: var(--sb-unit);
   --sb-gap: var(--sb-unit);
   --sb-radius: .75ch;
-  --sb-control: 3.5ch;
+  --sb-control: 3.4ch;
   --sb-header-text-pad: 2ch;
   --sb-header-symbol-pad: 2ch;
   --sb-toolbar-height: calc(var(--sb-control) + 2 * var(--sb-inset));
   --site-navigation-height: 5.2ch; --site-player-height: calc(var(--sb-control) + 2 * var(--sb-unit));
   --site-motion-duration: 200ms; --site-motion-ease: cubic-bezier(.2,0,0,1);
-  color: var(--ink); background: var(--paper); font: var(--sb-playlist-font-size)/1.4 var(--sb-font);
+  color: var(--ink); background: var(--paper); font: var(--sb-chrome-font-size)/1.4 var(--sb-font);
   -webkit-font-smoothing: antialiased;
 }
 .sbonline-site *, .sbonline-site *::before, .sbonline-site *::after { box-sizing: border-box; }
@@ -234,6 +243,7 @@ body.sbonline-site {
   body.sbonline-site.has-site-player:not(.spcboy-body) .site-player-actions-slot { display: flex; }
 }
 .sbonline-site:not(.spcboy-body) .spcboy-library-state { display: none; }
+.sbonline-site .community-page { font-size: var(--sb-playlist-font-size); }
 .sbonline-site .community-page :is(h1,h2,h3,button,input,select,textarea), .sbonline-site :is(.profile-tabs,.track-card,.community-section-heading,.topnav-menu) { font-family: var(--sb-font); }
 .sbonline-site .community-page :is(h1,h2,h3) { font-weight: 400; }
 .sbonline-site .community-section-heading { padding: 6px 8px; background: var(--button-bg); border: 0; color: var(--muted); }
