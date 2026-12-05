@@ -4024,10 +4024,20 @@ function columnContentWidth(columnId) {
       bodyStyle
     );
   }
-  const width = Math.max(headerWidth, contentWidth) + playlistColumnHorizontalPadding() + 1;
+  const width = Math.max(
+    headerWidth + horizontalPadFromStyle(headerStyle, 0) + (header ? horizontalPadFromStyle(getComputedStyle(header), 0) : 0),
+    contentWidth + (bodyCell ? horizontalPadFromStyle(bodyStyle, playlistColumnHorizontalPadding()) : playlistColumnHorizontalPadding())
+  ) + 1;
   return columnId === "favorite" || columnId === "index"
     ? Math.max(width, playlistColumnSquareMinimumWidth())
     : width;
+}
+
+function horizontalPadFromStyle(style, fallback = 0) {
+  const left = parseFloat(style?.paddingLeft);
+  const right = parseFloat(style?.paddingRight);
+  if (Number.isFinite(left) && Number.isFinite(right)) return left + right;
+  return fallback;
 }
 
 function playlistColumnSquareMinimumWidth() {
@@ -4052,12 +4062,19 @@ function refreshColumnMinimumWidths(columns = orderedColumns()) {
   const style = getComputedStyle(styleSource);
   const font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
   const padding = playlistColumnHorizontalPadding();
-  const labels = columns.map((column) => [column.id, playlistColumnHeaderLabel(column.id)]);
+  const labels = columns.map((column) => {
+    const th = refs.playlistHeaderRow.querySelector(`[data-column-id="${CSS.escape(column.id)}"]`);
+    const labelEl = th?.querySelector(".playlist-header-label");
+    const pad = labelEl
+      ? horizontalPadFromStyle(getComputedStyle(labelEl), padding) + (th ? horizontalPadFromStyle(getComputedStyle(th), 0) : 0)
+      : padding;
+    return [column.id, playlistColumnHeaderLabel(column.id), pad];
+  });
   const signature = JSON.stringify([font, style.letterSpacing, style.fontVariantNumeric, padding, labels]);
   if (signature === columnMinimumWidthsSignature) return;
-  columnMinimumWidths = new Map(labels.map(([columnId, label]) => [
+  columnMinimumWidths = new Map(labels.map(([columnId, label, pad]) => [
     columnId,
-    measurePlaylistTextWidth(label, style) + padding + 1
+    measurePlaylistTextWidth(label, style) + pad + 1
   ]));
   columnMinimumWidthsSignature = signature;
 }

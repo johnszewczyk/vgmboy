@@ -1,3 +1,12 @@
+@property --sb-unit { syntax: "<length>"; inherits: true; initial-value: 3px; }
+@property --sb-inset { syntax: "<length>"; inherits: true; initial-value: 3px; }
+@property --sb-gap { syntax: "<length>"; inherits: true; initial-value: 3px; }
+@property --sb-radius { syntax: "<length>"; inherits: true; initial-value: 5px; }
+@property --sb-control { syntax: "<length>"; inherits: true; initial-value: 23px; }
+@property --sb-header-text-pad { syntax: "<length>"; inherits: true; initial-value: 14px; }
+@property --sb-header-symbol-pad { syntax: "<length>"; inherits: true; initial-value: 14px; }
+@property --sb-toolbar-height { syntax: "<length>"; inherits: true; initial-value: 29px; }
+
 :root {
   color-scheme: dark;
   --bg-sidebar: rgb(20 20 20);
@@ -6,8 +15,8 @@
   --bg-subpanel: rgb(40 40 40);
   --bg-hover: rgb(50 50 50);
   --bg-active: rgba(135 206 250 / 0.22);
-  --text: darkgray;
-  --muted: gray;
+  --text: #b6b7dc;
+  --muted: #858aa7;
   --dim: dimgray;
   --accent: lightskyblue;
   --accent-ink: rgb(20 20 20);
@@ -22,12 +31,12 @@
   --mono-font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
   --content-font-size-pt: 10;
   --sidebar-font-size-pt: var(--content-font-size-pt);
-  --sidebar-text-color: #a9a9a9;
+  --sidebar-text-color: #b6b7dc;
   --sidebar-font-family: var(--ui-font-family);
   --playlist-font-size-pt: var(--content-font-size-pt);
-  --playlist-text-color: #a9a9a9;
+  --playlist-text-color: #b6b7dc;
   --playlist-font-family: var(--ui-font-family);
-  --playlist-header-text-color: gray;
+  --playlist-header-text-color: #858aa7;
   --app-font-family: var(--ui-font-family);
   --playlist-header-font-weight: 400;
   --control-background: var(--bg-chrome);
@@ -1737,10 +1746,8 @@ body.scan-log-window .scan-log-panel {
   pointer-events: none;
 }
 
-/* SB2 keeps catalog rows dense and sizes bars, controls, and settings from shared tokens. */
+/* SB2 keeps catalog rows dense and sizes bars, controls, and headers from unified ch tokens. */
 body.sb2-frontend {
-  /* Keep chrome geometry in step with UI Chrome Font Size. At 10pt these
-     values match the former rem sizes; at other sizes the proportions hold. */
   --sb-space-010: calc(var(--ui-font-size-pt) * .1pt);
   --sb-space-020: calc(var(--ui-font-size-pt) * .2pt);
   --sb-space-025: calc(var(--ui-font-size-pt) * .25pt);
@@ -1750,27 +1757,34 @@ body.sb2-frontend {
   --sb-space-075: calc(var(--ui-font-size-pt) * .75pt);
   --sb-space-090: calc(var(--ui-font-size-pt) * .9pt);
   --sb-space-100: calc(var(--ui-font-size-pt) * 1pt);
-  --sb-toolbar-inset: var(--sb-space-025);
-  --sb-toolbar-gap: var(--sb-space-025);
-  --sb-control-size: calc(var(--ui-font-size-pt) * 1.75pt);
-  --sb-toolbar-height: calc(var(--sb-control-size) + var(--sb-toolbar-inset) + var(--sb-toolbar-inset));
-  --sb-titlebar-height: var(--sb-control-size);
-  --sb-statusbar-height: var(--sb-control-size);
-  --sb-sidebar-min-width: calc((9 * var(--sb-control-size)) + (8 * var(--sb-toolbar-gap)) + (2 * var(--sb-toolbar-inset)));
+  --sb-control-font-size: calc(var(--ui-font-size-pt) * .78pt);
+  --sb-unit: .5ch;
+  --sb-inset: var(--sb-unit);
+  --sb-gap: var(--sb-unit);
+  --sb-radius: .75ch;
+  --sb-control: 3.4ch;
+  --sb-header-text-pad: 2ch;
+  --sb-header-symbol-pad: 2ch;
+  --sb-toolbar-inset: var(--sb-inset);
+  --sb-toolbar-gap: var(--sb-gap);
+  --sb-control-size: var(--sb-control);
+  --sb-toolbar-height: calc(var(--sb-control) + 2 * var(--sb-inset));
+  --sb-titlebar-height: var(--sb-control);
+  --sb-statusbar-height: var(--sb-control);
+  --sb-sidebar-min-width: calc((9 * var(--sb-control)) + (8 * var(--sb-gap)) + (2 * var(--sb-inset)));
   --sb-sidebar-track: minmax(var(--sb-sidebar-min-width), clamp(var(--sb-sidebar-min-width), calc(var(--sidebar-width-percent) * 1%), 50%));
-  --sb-control-icon-size: calc(var(--ui-font-size-pt) * 1pt);
-  --sb-options-control-height: var(--sb-control-size);
+  --sb-control-icon-size: 2ch;
+  --sb-options-control-height: var(--sb-control);
   --sb-options-control-width: 24ch;
   --app-easing: cubic-bezier(0.2, 0, 0, 1);
   --sb-divider-size: 1px;
-  --sb-control-font-size: calc(var(--ui-font-size-pt) * .78pt);
   --sb-button-surface: #15191f;
   --sb-button-hover-surface: #202633;
   --sb-button-selected-surface: #102b3f;
   --sb-button-ink: #9299b5;
   --sb-button-hover-ink: #d4d8e8;
   --sb-button-selected-ink: #67c7ff;
-  --sb-button-radius: var(--sb-space-050);
+  --sb-button-radius: var(--sb-radius);
   --sb-sidebar-font-size: calc(var(--content-font-size-pt) * .78pt);
   --sb-playlist-font-size: calc(var(--content-font-size-pt) * .78pt);
   --sb-playlist-meta-font-size: calc(var(--content-font-size-pt) * .66pt);
@@ -1784,16 +1798,17 @@ body.sb2-frontend {
   --dim: #555a77;
   --accent: #38aaff;
   --line: #292f39;
-  --control-height: var(--sb-control-size);
+  --control-height: var(--sb-control);
   --control-icon-size: var(--sb-control-icon-size);
-  --top-toolbar-control-height: var(--sb-control-size);
+  --top-toolbar-control-height: var(--sb-control);
   --top-toolbar-height: var(--sb-toolbar-height);
-  --top-toolbar-inset: var(--sb-toolbar-inset);
-  --toolbar-gap: var(--sb-toolbar-gap);
-  --control-radius: var(--sb-button-radius);
+  --top-toolbar-inset: var(--sb-inset);
+  --toolbar-gap: var(--sb-gap);
+  --control-radius: var(--sb-radius);
   --list-item-padding-y: 0;
   color: var(--text);
   font-family: var(--mono-font-family);
+  font-size: var(--sb-control-font-size);
   line-height: 1.15;
 }
 
@@ -1935,7 +1950,7 @@ body.sb2-frontend .sb2-selection-current.sb-window-control { box-shadow: 0 0 0 2
 
 body.sb2-frontend .sidebar {
   min-width: var(--sb-sidebar-min-width);
-  grid-template-rows: repeat(2, var(--sb-toolbar-height)) minmax(0, 1fr);
+  grid-template-rows: var(--sb-toolbar-height) calc(var(--sb-control) + var(--sb-inset)) minmax(0, 1fr);
   row-gap: 0;
 }
 
@@ -1946,8 +1961,8 @@ body.sb2-frontend .transport-toolbar {
   height: var(--sb-toolbar-height);
   min-height: var(--sb-toolbar-height);
   align-items: center;
-  padding: var(--sb-toolbar-inset);
-  gap: var(--sb-toolbar-gap);
+  padding: var(--sb-inset);
+  gap: var(--sb-gap);
   overflow: visible;
 }
 
@@ -1978,22 +1993,22 @@ body.sb2-frontend .transport-toolbar .tool-button[aria-pressed="true"] { backgro
 
 body.sb2-frontend .sidebar-search-wrap {
   width: 100%;
-  height: var(--sb-toolbar-height);
-  min-height: var(--sb-toolbar-height);
+  height: calc(var(--sb-control) + var(--sb-inset));
+  min-height: 0;
   margin-top: 0;
-  padding: var(--sb-toolbar-inset);
-  gap: var(--sb-toolbar-gap);
+  padding: 0 var(--sb-inset) var(--sb-inset);
+  gap: var(--sb-gap);
 }
 body.sb2-frontend .sidebar-search-input {
-  height: var(--sb-control-size);
-  min-height: var(--sb-control-size);
+  height: var(--sb-control);
+  min-height: var(--sb-control);
   flex: 1 1 auto;
   min-width: 0;
-  padding: 0 var(--sb-space-066);
+  padding: 0 calc(2 * var(--sb-gap));
   border: 0;
-  border-radius: var(--sb-space-020);
+  border-radius: var(--sb-radius);
   background: #15191f;
-  color: var(--text);
+  color: var(--sidebar-text-color);
   font-family: var(--mono-font-family);
   font-size: var(--sb-control-font-size);
 }
@@ -2207,42 +2222,48 @@ body.sb2-frontend .sb2-startup-notice.is-ready .sb2-startup-progress span { widt
   to { transform: translateX(310%); }
 }
 body.sb2-frontend .playlist-bottom-toolbar { display: none; }
-body.sb2-frontend .playlist-tabs-toolbar { height: var(--sb-toolbar-height); padding: var(--sb-toolbar-inset); }
+body.sb2-frontend .playlist-tabs-toolbar { height: var(--sb-toolbar-height); padding: var(--sb-inset); gap: var(--sb-gap); }
 body.sb2-frontend .content.has-playlist-tabs { row-gap: 0; }
 body.sb2-frontend .playlist-tabs-toolbar:not(.is-hidden) + .playlist-wrap { margin-top: 0; }
-body.sb2-frontend .playlist-tabs { height: 100%; min-width: 0; overflow-x: auto; }
+body.sb2-frontend .playlist-tabs { height: 100%; min-width: 0; gap: var(--sb-gap); overflow-x: auto; }
 body.sb2-frontend .playlist-tab {
   flex: 1 1 0;
-  min-width: calc(var(--sb-control-size) + 6ch + var(--sb-toolbar-gap));
+  min-width: calc(var(--sb-control) + 6ch + var(--sb-gap));
   max-width: none;
   height: 100%;
   border: 0;
-  border-radius: var(--sb-button-radius);
+  border-radius: var(--sb-radius);
   background: var(--sb-button-surface);
 }
 body.sb2-frontend .playlist-tab::before { background: var(--sb-button-selected-surface); }
 body.sb2-frontend .playlist-tab.is-active .playlist-tab-close { color: var(--sb-button-selected-ink); }
 body.sb2-frontend .playlist-tab-select,
-body.sb2-frontend .playlist-tab-close { height: 100%; align-self: center; border-radius: var(--sb-button-radius); font-size: var(--sb-control-font-size); }
-body.sb2-frontend .playlist-tab-select { height: 100%; flex: 1 1 auto; align-self: center; padding-inline: var(--sb-toolbar-gap); border-radius: var(--sb-button-radius); font-size: var(--sb-control-font-size); }
-body.sb2-frontend .playlist-tab-close { flex-basis: var(--sb-control-size); width: var(--sb-control-size); }
+body.sb2-frontend .playlist-tab-close { height: 100%; align-self: center; border-radius: var(--sb-radius); font-size: var(--sb-control-font-size); }
+body.sb2-frontend .playlist-tab-select { flex: 1 1 auto; padding-inline: var(--sb-header-text-pad); }
+body.sb2-frontend .playlist-tab-close { flex-basis: var(--sb-control); width: var(--sb-control); }
 body.sb2-frontend .playlist-wrap {
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  padding: 0 var(--sb-space-025) var(--sb-space-025);
+  padding: 0 var(--sb-inset) var(--sb-inset);
 }
-body.sb2-frontend .content:not(.has-playlist-tabs) .playlist-wrap { padding-top: var(--sb-toolbar-inset); }
+body.sb2-frontend .content:not(.has-playlist-tabs) .playlist-wrap { padding-top: var(--sb-inset); }
 body.sb2-frontend .playlist-scroll-wrap,
 body.sb2-frontend .gallery-view { grid-area: 1 / 1; min-width: 0; min-height: 0; }
-body.sb2-frontend .playlist-scroll-wrap { row-gap: var(--sb-toolbar-gap); background: #090b0f; }
+body.sb2-frontend .playlist-scroll-wrap { row-gap: 0; background: #090b0f; }
 body.sb2-frontend .playlist-header-wrap,
 body.sb2-frontend .playlist-header-table { background: #111419; }
-body.sb2-frontend .playlist-table { font-family: var(--mono-font-family); font-size: var(--sb-playlist-font-size); }
-body.sb2-frontend .playlist-header-table { font-size: var(--sb-playlist-font-size); }
+body.sb2-frontend .playlist-header-wrap {
+  box-sizing: border-box;
+  height: calc(var(--sb-control) + var(--sb-inset));
+  min-height: 0;
+  padding: 0 0 var(--sb-inset);
+}
+body.sb2-frontend .playlist-table { color: var(--playlist-text-color); font-family: var(--mono-font-family); font-size: var(--sb-playlist-font-size); }
+body.sb2-frontend .playlist-header-table { font-size: var(--sb-control-font-size); }
 body.sb2-frontend .playlist-header-table thead tr,
 body.sb2-frontend .playlist-header-table th {
-  height: var(--sb-control-size);
-  min-height: var(--sb-control-size);
+  height: var(--sb-control);
+  min-height: var(--sb-control);
   padding-top: 0;
   padding-bottom: 0;
 }
@@ -2252,24 +2273,27 @@ body.sb2-frontend .playlist-header-label {
   align-items: center;
   width: 100%;
   min-width: 0;
-  height: var(--sb-control-size);
-  min-height: var(--sb-control-size);
-  padding: 0 var(--sb-toolbar-gap);
-  border-radius: var(--sb-button-radius);
+  height: var(--sb-control);
+  min-height: var(--sb-control);
+  padding: 0 var(--sb-header-text-pad);
+  border-radius: var(--sb-radius);
   background: var(--sb-button-surface);
-  color: var(--sb-button-ink);
+  color: var(--playlist-header-text-color, var(--muted));
   font-family: var(--mono-font-family);
   font-size: var(--sb-control-font-size);
   line-height: 1;
   transition: background 120ms var(--app-easing), color 120ms var(--app-easing);
 }
+body.sb2-frontend .playlist-header-table th[data-column-id="index"] .playlist-header-label { padding: 0 var(--sb-header-symbol-pad); }
+body.sb2-frontend .playlist-header-table th[data-column-id="favorite"] .playlist-header-label { justify-content: center; padding: 0; }
 body.sb2-frontend .playlist-header-table th:hover .playlist-header-label {
   background: var(--sb-button-hover-surface);
   color: var(--sb-button-hover-ink);
 }
-body.sb2-frontend .playlist-body-table td { padding-top: 0; padding-bottom: var(--item-spacing-px); line-height: 1; }
+body.sb2-frontend .playlist-body-table td { padding: 0 var(--sb-gap) var(--item-spacing-px); line-height: 1; }
+body.sb2-frontend .playlist-body-table td:is(.col-index, .col-length) { text-align: center; }
 body.sb2-frontend .playlist-body-table tr { height: auto; }
-body.sb2-frontend .playlist-favorite-heading { width: var(--sb-control-icon-size); height: var(--sb-control-icon-size); fill: none; stroke: currentColor; stroke-width: 1.5; }
+body.sb2-frontend .playlist-favorite-heading { width: 2ch; height: 2ch; fill: none; stroke: currentColor; stroke-width: 1.5; }
 
 body.sb2-frontend .gallery-view {
   overflow: auto;
@@ -2550,26 +2574,21 @@ body.sb2-frontend .library-root-row { padding: var(--sb-space-050) 0; border: 0;
 body.sb2-frontend .options-panel-actions { gap: var(--sb-toolbar-gap); }
 body.sb2-frontend .options-panel-actions .tool-button { height: var(--sb-control-size); min-height: var(--sb-control-size); padding: 0 var(--sb-space-075); }
 
-/* Horizontal toolbars and the vertical Options stack share toolbar spacing. */
+/* Horizontal toolbars and the vertical Options stack share unified ch toolbar spacing. */
 body.sb2-frontend .transport-toolbar,
 body.sb2-frontend .playlist-tabs-toolbar,
 body.sb2-frontend .options-nav {
-  padding: var(--sb-toolbar-inset);
-  gap: var(--sb-toolbar-gap);
+  padding: var(--sb-inset);
+  gap: var(--sb-gap);
 }
 body.sb2-frontend .transport-toolbar,
 body.sb2-frontend .playlist-tabs-toolbar { min-height: var(--sb-toolbar-height); }
-body.sb2-frontend .sidebar-search-wrap {
-  min-height: var(--sb-control-size);
-  padding: 0 var(--sb-toolbar-inset);
-  gap: var(--sb-toolbar-gap);
-}
 body.sb2-frontend .tool-button,
 body.sb2-frontend .sidebar-mode-button,
 body.sb2-frontend .playlist-tab-select,
 body.sb2-frontend .playlist-tab-close {
   box-sizing: border-box;
-  min-height: var(--sb-control-size);
+  min-height: var(--sb-control);
   font-family: var(--mono-font-family);
   font-size: var(--sb-control-font-size);
   line-height: 1;
@@ -2579,20 +2598,19 @@ body.sb2-frontend .tool-button,
 body.sb2-frontend .sidebar-mode-button,
 body.sb2-frontend .playlist-tab-close {
   border: 0;
-  border-radius: var(--sb-button-radius);
+  border-radius: var(--sb-radius);
   background: var(--sb-button-surface);
   color: var(--sb-button-ink);
 }
-body.sb2-frontend .tool-button:not(.glyph-button) { min-width: var(--sb-control-size); }
-body.sb2-frontend .tool-button:not(.glyph-button) { padding-inline: var(--sb-toolbar-gap); }
+body.sb2-frontend .tool-button:not(.glyph-button) { min-width: var(--sb-control); padding-inline: var(--sb-header-text-pad); }
 body.sb2-frontend .tool-button.glyph-button,
 body.sb2-frontend .sidebar-mode-button,
 body.sb2-frontend .playlist-tab-close,
 body.sb2-frontend .options-path-control .tool-button {
-  flex: 0 0 var(--sb-control-size);
-  width: var(--sb-control-size);
-  min-width: var(--sb-control-size);
-  height: var(--sb-control-size);
+  flex: 0 0 var(--sb-control);
+  width: var(--sb-control);
+  min-width: var(--sb-control);
+  height: var(--sb-control);
   padding: 0;
 }
 body.sb2-frontend .tool-button .ui-icon,
@@ -2631,7 +2649,6 @@ body.sb2-frontend :is(.database-tree-control, .options-subpanel .tool-button, .l
   font-size: var(--sb-control-font-size);
   line-height: 1;
 }
-body.sb2-frontend .sidebar-search-input { height: var(--sb-control-size); min-height: var(--sb-control-size); padding-inline: var(--sb-space-075); }
 
 /* Transport actions share the entire first sidebar row. Keep their widths
    flexible after the general glyph-control rule sets other buttons square. */

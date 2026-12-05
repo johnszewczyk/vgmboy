@@ -105,7 +105,7 @@
   }
 
   .spcboy-body .spcboy-playlist-content :is(.spcboy-track-number,.spcboy-track-length,.spcboy-track-title,.spcboy-track-game,.spcboy-track-system) { display: block; }
-  .spcboy-body .spcboy-playlist-content .spcboy-track-length { text-align: center; }
+  .spcboy-body .spcboy-playlist-content :is(.spcboy-track-number,.spcboy-track-length) { text-align: center; }
 
   .spcboy-body .spcboy-library.is-column-hidden-favorite .spcboy-column-head,
   .spcboy-body .spcboy-library.is-column-hidden-favorite .spcboy-playlist-content .spcboy-track-row { grid-template-columns: 0 minmax(0, 1fr); }

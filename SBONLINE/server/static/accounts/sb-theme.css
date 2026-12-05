@@ -40,6 +40,8 @@ body.sbonline-site {
   --sb-toolbar-height: calc(var(--sb-control) + 2 * var(--sb-inset));
   --site-navigation-height: 5.2ch; --site-player-height: calc(var(--sb-control) + 2 * var(--sb-unit));
   --site-motion-duration: 200ms; --site-motion-ease: cubic-bezier(.2,0,0,1);
+  --column-resize-duration: var(--site-motion-duration, 200ms);
+  --column-resize-easing: var(--site-motion-ease, cubic-bezier(.2,0,0,1));
   color: var(--ink); background: var(--paper); font: var(--sb-chrome-font-size)/1.4 var(--sb-font);
   -webkit-font-smoothing: antialiased;
 }

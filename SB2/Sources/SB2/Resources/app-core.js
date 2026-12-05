@@ -98,7 +98,7 @@ const state = {
   sidebarMonospace: true,
   sidebarPathCounts: true,
   playlistTextColor: "#b6b7dc",
-  playlistHeaderTextColor: "#777c9d",
+  playlistHeaderTextColor: "#858aa7",
   playlistMonospace: true,
   applicationMonospace: true,
   uiChromeMonospace: true,
@@ -390,7 +390,13 @@ async function loadSettings() {
       : [];
     const contentFontSize = normalizeFontSize(parsed.contentFontSizePt ?? parsed.sidebarFontSizePt ?? parsed.playlistFontSizePt ?? parsed.uiFontSizePt);
     const chromeFontSize = normalizeFontSize(parsed.uiChromeFontSizePt ?? parsed.uiFontSizePt ?? contentFontSize);
-    const interfaceFontColor = normalizeFontColor(parsed.sidebarTextColor ?? parsed.playlistTextColor ?? "#b6b7dc");
+    const legacyDefaultInk = new Set(["#a9a9a9"]);
+    const rawInkColor = parsed.sidebarTextColor ?? parsed.playlistTextColor;
+    const interfaceFontColor = normalizeFontColor(
+      typeof rawInkColor === "string" && legacyDefaultInk.has(rawInkColor.trim().toLowerCase())
+        ? "#b6b7dc"
+        : (rawInkColor ?? "#b6b7dc")
+    );
     const contentMonospace = Boolean(parsed.contentMonospace ?? parsed.sidebarMonospace ?? parsed.playlistMonospace ?? parsed.applicationMonospace ?? true);
     const chromeMonospace = Boolean(parsed.uiChromeMonospace ?? parsed.applicationMonospace ?? true);
     state.uiFontSizePt = chromeFontSize;
@@ -400,7 +406,13 @@ async function loadSettings() {
     state.sidebarMonospace = contentMonospace;
     state.sidebarPathCounts = parsed.sidebarPathCounts !== false;
     state.playlistTextColor = interfaceFontColor;
-    state.playlistHeaderTextColor = normalizeFontColor(parsed.playlistHeaderTextColor ?? "#777c9d");
+    const rawHeaderColor = parsed.playlistHeaderTextColor;
+    const legacyHeaderColors = new Set(["gray", "#808080", "#777c9d"]);
+    state.playlistHeaderTextColor = normalizeFontColor(
+      typeof rawHeaderColor === "string" && legacyHeaderColors.has(rawHeaderColor.trim().toLowerCase())
+        ? "#858aa7"
+        : (rawHeaderColor ?? "#858aa7")
+    );
     state.playlistMonospace = contentMonospace;
     state.contentMonospace = contentMonospace;
     state.uiChromeMonospace = chromeMonospace;
@@ -691,7 +703,7 @@ function normalizeUIColor(value, fallback) {
 }
 
 function normalizeFontColor(value) {
-  return normalizeUIColor(value, "#a9a9a9");
+  return normalizeUIColor(value, "#b6b7dc");
 }
 
 function normalizeAccentColor(value) {

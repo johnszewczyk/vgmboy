@@ -301,3 +301,82 @@ test('partial saved columnWidths do not cause a single newly-visible column to f
   // Artist shrinks to 'Yasunori Mitsuda' (16 chars * 6px + 8px pad = 104px) instead of filling remaining viewport
   assert.equal(widths[3], 104);
 });
+
+test('column resize ignores 0px handle clicks, suppresses transition while dragging, and centers # cells', () => {
+  const desktopCss = readFileSync(`${__dirname}/../static/accounts/spcboy-desktop.css`, 'utf8');
+  const sbonlineCss = readFileSync(`${__dirname}/../static/accounts/sbonline.css`, 'utf8');
+  const themeCss = readFileSync(`${__dirname}/../static/accounts/sb-theme.css`, 'utf8');
+
+  assert.match(desktopCss, /\.spcboy-track-number,\.spcboy-track-length\)\s*\{\s*text-align:\s*center;\s*\}/);
+  assert.match(themeCss, /--column-resize-duration:\s*var\(--site-motion-duration,\s*200ms\)/);
+  assert.match(sbonlineCss, /transition:\s*grid-template-columns\s+var\(--column-resize-duration/);
+  assert.match(sbonlineCss, /body\.spcboy-body\.sb-columns-resizing\s+\.spcboy-column-head/);
+
+  const resizeBlock = source.slice(
+    source.indexOf('  function beginPlaylistColumnResize(event, header)'),
+    source.indexOf('  if (playlistColumnHeadCells)')
+  );
+  const windowListeners = new Map();
+  const handleListeners = new Map();
+  const bodyClasses = new Set();
+  const saved = [];
+  const header = {
+    dataset: { column: 'title', label: 'TITLE' },
+    hidden: false,
+    getBoundingClientRect: () => ({ width: 80, height: 14 }),
+  };
+  const handle = {
+    addEventListener: (type, fn) => handleListeners.set(type, fn),
+    removeEventListener: (type) => handleListeners.delete(type),
+    setPointerCapture: () => {},
+    hasPointerCapture: () => false,
+    releasePointerCapture: () => {},
+  };
+  const context = vm.createContext({
+    isDesktop: () => true,
+    playlistColumnResize: null,
+    playlistColumnHeadCells: { querySelectorAll: () => [header] },
+    playlistColumnWidths: {},
+    document: {
+      body: {
+        classList: {
+          add: name => bodyClasses.add(name),
+          remove: name => bodyClasses.delete(name),
+        },
+      },
+    },
+    window: {
+      addEventListener: (type, fn) => windowListeners.set(type, fn),
+      removeEventListener: (type) => windowListeners.delete(type),
+    },
+    getComputedStyle: el => el === header ? { paddingLeft: '14px', paddingRight: '14px' } : { columnGap: '3.5px' },
+    measurePlaylistColumnText: (_el, text) => text.length * 7,
+    schedulePlaylistColumnLayout() {},
+    applyPlaylistColumnVisibility() {},
+    savePlaylistColumnSettings: () => saved.push({ ...context.playlistColumnWidths }),
+  });
+  vm.runInContext(resizeBlock, context);
+
+  // 0px click on the handle must not lock column widths or suppress auto-resize
+  context.beginPlaylistColumnResize({
+    button: 0, clientX: 100, pointerId: 1, currentTarget: handle,
+    preventDefault() {}, stopPropagation() {},
+  }, header);
+  assert.equal(bodyClasses.has('sb-columns-resizing'), false);
+  windowListeners.get('pointerup')({ type: 'pointerup', pointerId: 1, clientX: 100 });
+  assert.deepEqual(context.playlistColumnWidths, {});
+  assert.equal(saved.length, 0);
+
+  // Real drag >= 3px adds resizing class during drag and commits width cleanly on release
+  context.beginPlaylistColumnResize({
+    button: 0, clientX: 100, pointerId: 2, currentTarget: handle,
+    preventDefault() {}, stopPropagation() {},
+  }, header);
+  windowListeners.get('pointermove')({ pointerId: 2, clientX: 140 });
+  assert.equal(bodyClasses.has('sb-columns-resizing'), true);
+  assert.equal(context.playlistColumnWidths.title, 120);
+  windowListeners.get('pointerup')({ type: 'pointerup', pointerId: 2, clientX: 145 });
+  assert.equal(bodyClasses.has('sb-columns-resizing'), false);
+  assert.equal(context.playlistColumnWidths.title, 125);
+  assert.equal(saved.length, 1);
+});

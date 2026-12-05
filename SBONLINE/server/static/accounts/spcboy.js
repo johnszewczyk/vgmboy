@@ -110,10 +110,10 @@
   let playlistColumnOrder = [...new Set([...(Array.isArray(savedOrder) ? savedOrder.filter(id => columnIds.includes(id)) : []), ...columnIds])];
   let playlistColumnWidths = storage.get("columnWidths", {});
   if (!playlistColumnWidths || typeof playlistColumnWidths !== "object" || Array.isArray(playlistColumnWidths)) playlistColumnWidths = {};
-  if (!storage.get("columnAutoResizeV5", false)) {
+  if (!storage.get("columnAutoResizeV6", false)) {
     playlistColumnWidths = {};
     storage.set("columnWidths", {});
-    storage.set("columnAutoResizeV5", true);
+    storage.set("columnAutoResizeV6", true);
   }
   let playlistColumnLayoutFrame = 0;
   let playlistColumnResize = null;
@@ -437,29 +437,50 @@
       return [cell.dataset.column, Math.ceil(Math.max(baseMin, Math.ceil(measurePlaylistColumnText(cell, cell.dataset.label)) + pad))];
     }));
     const handle = event.currentTarget;
-    handle.setPointerCapture(pointerId);
     let lastX = start;
-    const move = e => {
-      if (e.pointerId !== pointerId) return;
-      if (Number.isFinite(e.clientX)) lastX = e.clientX;
+    let moved = false;
+    const activateResize = () => {
+      if (moved) return;
+      moved = true;
+      document.body?.classList?.add('sb-columns-resizing');
+      try { handle.setPointerCapture?.(pointerId); } catch {}
+    };
+    const applyResizeWidth = () => {
       playlistColumnWidths[id] = Math.max(minimums.get(id), widths.get(id) + lastX - start);
       schedulePlaylistColumnLayout();
     };
+    const move = e => {
+      if (e.pointerId !== pointerId) return;
+      if (Number.isFinite(e.clientX)) lastX = e.clientX;
+      if (!moved) {
+        if (Math.abs(lastX - start) < 3) return;
+        activateResize();
+      }
+      applyResizeWidth();
+    };
     const finish = e => {
       if (e.pointerId !== pointerId || !playlistColumnResize) return;
-      if (e.type === 'pointerup') move(e);
+      if (moved && e.type === 'pointerup') {
+        if (Number.isFinite(e.clientX)) lastX = e.clientX;
+        applyResizeWidth();
+      }
       playlistColumnResize = null;
-      handle.removeEventListener('pointermove', move);
-      handle.removeEventListener('pointerup', finish);
-      handle.removeEventListener('pointercancel', finish);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', finish);
+      window.removeEventListener('pointercancel', finish);
       handle.removeEventListener('lostpointercapture', finish);
-      if (handle.hasPointerCapture(pointerId)) handle.releasePointerCapture(pointerId);
-      applyPlaylistColumnVisibility(); savePlaylistColumnSettings();
+      document.body?.classList?.remove('sb-columns-resizing');
+      try {
+        if (handle.hasPointerCapture?.(pointerId)) handle.releasePointerCapture(pointerId);
+      } catch {}
+      if (moved) {
+        applyPlaylistColumnVisibility(); savePlaylistColumnSettings();
+      }
     };
     playlistColumnResize = { pointerId };
-    handle.addEventListener('pointermove', move);
-    handle.addEventListener('pointerup', finish);
-    handle.addEventListener('pointercancel', finish);
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', finish);
+    window.addEventListener('pointercancel', finish);
     handle.addEventListener('lostpointercapture', finish);
   }
 

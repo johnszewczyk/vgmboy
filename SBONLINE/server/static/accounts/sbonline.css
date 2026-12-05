@@ -103,10 +103,14 @@ body.spcboy-body .spcboy-media-card-title { color: var(--ink); }
   body.spcboy-body .spcboy-column-head [data-column="favorite"] { cursor: default; }
   body.spcboy-body .spcboy-column-head .sb-favorite-heading { width: 2ch; height: 2ch; fill: none; stroke: currentColor; }
   body.spcboy-body .spcboy-playlist-pane { grid-template-columns: minmax(0,1fr); overflow: hidden; }
-  body.spcboy-body .spcboy-column-head { width: var(--sb-playlist-width,100%); will-change: transform; }
-  body.spcboy-body .spcboy-column-head > div,
-  body.spcboy-body .spcboy-playlist-content .spcboy-track { grid-template-columns: var(--sb-column-template); }
-  body.spcboy-body .spcboy-playlist-content > .spcboy-playlist-group { width: calc(var(--sb-playlist-width,100%) - 2 * var(--sb-inset)); min-width: 0; }
+  body.spcboy-body .spcboy-column-head { width: var(--sb-playlist-width,100%); will-change: transform; transition: width var(--column-resize-duration, var(--site-motion-duration, 200ms)) var(--column-resize-easing, var(--site-motion-ease, cubic-bezier(0.2, 0, 0, 1))); }
+  body.spcboy-body .spcboy-column-head > div { grid-template-columns: var(--sb-column-template); transition: grid-template-columns var(--column-resize-duration, var(--site-motion-duration, 200ms)) var(--column-resize-easing, var(--site-motion-ease, cubic-bezier(0.2, 0, 0, 1))); }
+  body.spcboy-body .spcboy-playlist-content .spcboy-track { grid-template-columns: var(--sb-column-template); transition: grid-template-columns var(--column-resize-duration, var(--site-motion-duration, 200ms)) var(--column-resize-easing, var(--site-motion-ease, cubic-bezier(0.2, 0, 0, 1))), color var(--site-motion-duration) var(--site-motion-ease); }
+  body.spcboy-body .spcboy-playlist-content > .spcboy-playlist-group { width: calc(var(--sb-playlist-width,100%) - 2 * var(--sb-inset)); min-width: 0; transition: width var(--column-resize-duration, var(--site-motion-duration, 200ms)) var(--column-resize-easing, var(--site-motion-ease, cubic-bezier(0.2, 0, 0, 1))); }
+  body.spcboy-body.sb-columns-resizing .spcboy-column-head,
+  body.spcboy-body.sb-columns-resizing .spcboy-column-head > div,
+  body.spcboy-body.sb-columns-resizing .spcboy-playlist-content > .spcboy-playlist-group { transition: none; }
+  body.spcboy-body.sb-columns-resizing .spcboy-playlist-content .spcboy-track { transition: color var(--site-motion-duration) var(--site-motion-ease); }
 }
 
 @media (max-width: 780px) {
