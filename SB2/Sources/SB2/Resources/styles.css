@@ -1757,7 +1757,7 @@ body.sb2-frontend {
   --sb-space-075: calc(var(--ui-font-size-pt) * .75pt);
   --sb-space-090: calc(var(--ui-font-size-pt) * .9pt);
   --sb-space-100: calc(var(--ui-font-size-pt) * 1pt);
-  --sb-control-font-size: calc(var(--ui-font-size-pt) * .78pt);
+  --sb-control-font-size: calc(var(--ui-font-size-pt) * .8625pt);
   --sb-unit: .5ch;
   --sb-inset: var(--sb-unit);
   --sb-gap: .4ch;
@@ -2251,7 +2251,7 @@ body.sb2-frontend .playlist-scroll-wrap,
 body.sb2-frontend .gallery-view { grid-area: 1 / 1; min-width: 0; min-height: 0; }
 body.sb2-frontend .playlist-scroll-wrap { row-gap: 0; background: #090b0f; }
 body.sb2-frontend .playlist-header-wrap,
-body.sb2-frontend .playlist-header-table { background: #111419; }
+body.sb2-frontend .playlist-header-table { background: #090b0f; }
 body.sb2-frontend .playlist-header-wrap {
   box-sizing: border-box;
   height: calc(var(--sb-control) + var(--sb-inset));
@@ -2582,7 +2582,7 @@ body.sb2-frontend .options-nav {
   min-height: var(--sb-toolbar-height);
   padding: var(--sb-inset);
   gap: var(--sb-gap);
-  background: var(--bg-chrome);
+  background: var(--bg-panel);
 }
 body.sb2-frontend .tool-button,
 body.sb2-frontend .sidebar-mode-button,
