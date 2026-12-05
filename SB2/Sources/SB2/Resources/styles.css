@@ -1760,8 +1760,8 @@ body.sb2-frontend {
   --sb-control-font-size: calc(var(--ui-font-size-pt) * .78pt);
   --sb-unit: .5ch;
   --sb-inset: var(--sb-unit);
-  --sb-gap: var(--sb-unit);
-  --sb-radius: .75ch;
+  --sb-gap: .4ch;
+  --sb-radius: .66ch;
   --sb-control: 3.4ch;
   --sb-header-text-pad: 2ch;
   --sb-header-symbol-pad: 2ch;

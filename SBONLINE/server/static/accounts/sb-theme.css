@@ -32,8 +32,8 @@ body.sbonline-site {
   --sb-playlist-font-size: 13px; --sb-sidebar-font-size: 13px;
   --sb-unit: .5ch;
   --sb-inset: var(--sb-unit);
-  --sb-gap: var(--sb-unit);
-  --sb-radius: .75ch;
+  --sb-gap: .4ch;
+  --sb-radius: .66ch;
   --sb-control: 3.4ch;
   --sb-header-text-pad: 2ch;
   --sb-header-symbol-pad: 2ch;
