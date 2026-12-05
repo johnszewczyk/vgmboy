@@ -81,8 +81,10 @@ body.spcboy-body .spcboy-media-card-title { color: var(--ink); }
   body.spcboy-body .spcboy-playlist-content .spcboy-track { min-height: 0; height: auto; gap: var(--sb-gap); padding: 0 var(--sb-gap); font: var(--sb-playlist-font-size)/1.15 var(--sb-font); }
   body.spcboy-body .spcboy-playlist-content :is(.spcboy-track-title,.spcboy-track-artist,.spcboy-track-game,.spcboy-track-system,.spcboy-track-length,.spcboy-track-number) { font: inherit; }
   body.spcboy-body .spcboy-playlist-content .spcboy-favorite,
-  body.spcboy-body .spcboy-tree .spcboy-album-favorite { min-height: 0; height: 1.15em; width: 100%; padding: 0; border: 0; background: transparent; font-size: var(--sb-playlist-font-size); }
-  body.spcboy-body .spcboy-playlist-content .spcboy-favorite svg { width: 1.6ch; height: 1.6ch; }
+  body.spcboy-body .spcboy-tree .spcboy-album-favorite { min-height: 0; height: 1.1em; width: 100%; padding: 0; border: 0; background: transparent; font-size: var(--sb-playlist-font-size); }
+  body.spcboy-body .spcboy-tree .spcboy-album-favorite { width: var(--sb-control); flex: 0 0 var(--sb-control); font-size: var(--sb-sidebar-font-size); }
+  body.spcboy-body .spcboy-playlist-content .spcboy-favorite svg,
+  body.spcboy-body .spcboy-tree .spcboy-album-favorite svg { width: 1.45ch; height: 1.45ch; }
   body.spcboy-body .spcboy-playlist-group-title { margin: 0 0 var(--sb-gap); padding: var(--sb-gap) calc(2 * var(--sb-gap)); border-radius: var(--sb-radius); background: var(--surface-raised); color: var(--muted); font: var(--sb-chrome-font); }
   body.spcboy-body .spcboy-library-state { position: static; grid-area: library; display: flex; align-items: center; width: auto; height: 100%; min-width: 0; clip: auto; clip-path: none; margin: 0; padding: 0 calc(2 * var(--sb-gap)); overflow: hidden; white-space: nowrap; border-right: 1px solid var(--line); color: var(--muted); font: var(--sb-chrome-font); text-transform: uppercase; }
   body.spcboy-body .spcboy-player.site-player-dock { grid-template-columns: calc(var(--sb-sidebar-width) + 1px) auto minmax(0,1fr) auto; grid-template-areas: "library status main clock"; padding: 0; column-gap: 0; }
@@ -95,8 +97,8 @@ body.spcboy-body .spcboy-media-card-title { color: var(--ink); }
   body.spcboy-body .spcboy-system > summary,
   body.spcboy-body .spcboy-game > summary { padding-block: 0 var(--sb-row-gap, 0px); line-height: 1.1; }
   body.spcboy-body .spcboy-playlist-content .spcboy-track { padding-block: 0 var(--sb-row-gap, 0px); line-height: 1.1; }
-  body.spcboy-body .spcboy-playlist-content .spcboy-favorite { height: calc(var(--sb-playlist-font-size) + var(--sb-row-gap, 0px)); }
-  body.spcboy-body .spcboy-tree .spcboy-album-favorite { height: calc(var(--sb-sidebar-font-size) + var(--sb-row-gap, 0px)); }
+  body.spcboy-body .spcboy-playlist-content .spcboy-favorite { height: calc(1.1em + var(--sb-row-gap, 0px)); }
+  body.spcboy-body .spcboy-tree .spcboy-album-favorite { height: calc(1.1em + var(--sb-row-gap, 0px)); }
   body.spcboy-body .spcboy-column-head [data-column] { position: relative; justify-content: center; text-align: center; cursor: grab; }
   body.spcboy-body .spcboy-column-head [data-column="favorite"] { cursor: default; }
   body.spcboy-body .spcboy-column-head .sb-favorite-heading { width: 2ch; height: 2ch; fill: none; stroke: currentColor; }
