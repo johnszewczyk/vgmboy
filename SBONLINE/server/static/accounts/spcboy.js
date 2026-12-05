@@ -73,15 +73,15 @@
     length: true,
   });
   const PLAYLIST_COLUMN_DEFINITIONS = Object.freeze([
-    { id: "index", label: "#", weight: 0.15 },
-    { id: "title", label: "TITLE", weight: 1.45 },
-    { id: "game", label: "GAME", weight: 1.05 },
-    { id: "artist", label: "ARTIST", weight: 1.0 },
-    { id: "system", label: "SYSTEM", weight: 0.78 },
-    { id: "year", label: "YEAR", weight: 0.25 },
-    { id: "dumper", label: "DUMPER", weight: 1.0 },
-    { id: "timestamp", label: "DATE/TIME", weight: 1.0 },
-    { id: "length", label: "LENGTH", weight: 0.1 },
+    { id: "index", label: "#" },
+    { id: "title", label: "TITLE" },
+    { id: "game", label: "GAME" },
+    { id: "artist", label: "ARTIST" },
+    { id: "system", label: "SYSTEM" },
+    { id: "year", label: "YEAR" },
+    { id: "dumper", label: "DUMPER" },
+    { id: "timestamp", label: "DATE/TIME" },
+    { id: "length", label: "LENGTH" },
   ]);
   const storage = {
     get(key, fallback) {
@@ -306,6 +306,30 @@
     return window.SBPresentation.measureText(text, getComputedStyle(element));
   }
 
+  function columnHorizontalPad(style, gap = 0) {
+    const left = parseFloat(style?.paddingLeft);
+    const right = parseFloat(style?.paddingRight);
+    return Number.isFinite(left) && Number.isFinite(right) ? left + right : 2 * gap;
+  }
+
+  function measureColumnTexts(element, texts, style = getComputedStyle(element)) {
+    if (!texts.length) return 0;
+    if (typeof window !== 'undefined' && window.SBPresentation?.measureTexts) {
+      return window.SBPresentation.measureTexts(texts, style);
+    }
+    let maxWidth = 0;
+    for (const text of texts) maxWidth = Math.max(maxWidth, measurePlaylistColumnText(element, text));
+    return maxWidth;
+  }
+
+  function columnHeaderMinWidth(id, header, fallbackLabel, gap) {
+    const label = header?.dataset.label || fallbackLabel || '';
+    const style = getComputedStyle(header);
+    const textWidth = measureColumnTexts(header, [label], style);
+    const baseMin = id === 'index' ? (header.getBoundingClientRect().height || 14) : 0;
+    return Math.ceil(Math.max(baseMin, Math.ceil(textWidth) + columnHorizontalPad(style, gap)));
+  }
+
   function updatePlaylistColumnLayout() {
     playlistColumnLayoutFrame = 0;
     if (!page.isConnected || !isDesktop() || playlistPane.hidden || !playlistColumnHeadCells) return;
@@ -331,24 +355,7 @@
     const favoriteWidth = playlistColumnVisibility.favorite
       ? playlistColumnHead.querySelector('[data-column="favorite"]').getBoundingClientRect().width : 0;
 
-    function horizontalPad(style) {
-      const left = parseFloat(style?.paddingLeft);
-      const right = parseFloat(style?.paddingRight);
-      if (Number.isFinite(left) && Number.isFinite(right)) return left + right;
-      return 2 * gap;
-    }
-
-    function measureHeaderText(header, label, headerStyle) {
-      return (typeof window !== 'undefined' && window.SBPresentation?.measureTexts)
-        ? window.SBPresentation.measureTexts([label], headerStyle)
-        : measurePlaylistColumnText(header, label);
-    }
-
-    function measureMax(column, header) {
-      const headerText = header?.dataset.label || column.label || '';
-      const headerStyle = getComputedStyle(header);
-      const headerWidth = measureHeaderText(header, headerText, headerStyle);
-      const headerTotal = Math.ceil(headerWidth) + horizontalPad(headerStyle);
+    function measureCellWidth(column, header, headerMin) {
       const texts = [];
       let sampleCell = null;
       for (const row of rows) {
@@ -357,43 +364,22 @@
         const text = cell?.textContent.trim();
         if (text && text !== '—' && text !== '-') texts.push(text);
       }
-      let cellTextWidth = 0;
-      if (texts.length) {
-        const cellStyle = sampleCell ? getComputedStyle(sampleCell) : headerStyle;
-        if (typeof window !== 'undefined' && window.SBPresentation?.measureTexts) {
-          cellTextWidth = window.SBPresentation.measureTexts(texts, cellStyle);
-        } else {
-          const measureTarget = sampleCell || header;
-          for (const t of texts) {
-            cellTextWidth = Math.max(cellTextWidth, measurePlaylistColumnText(measureTarget, t));
-          }
-        }
-      }
-      const cellPad = sampleCell ? horizontalPad(getComputedStyle(sampleCell)) : horizontalPad(headerStyle);
-      const cellTotal = cellTextWidth > 0 ? Math.ceil(cellTextWidth) + cellPad : 0;
-      const baseMin = column.id === 'index' ? (header.getBoundingClientRect().height || 14) : 0;
-      return Math.ceil(Math.max(baseMin, headerTotal, cellTotal));
+      if (!texts.length) return headerMin;
+      const cellStyle = getComputedStyle(sampleCell || header);
+      const cellTextWidth = measureColumnTexts(sampleCell || header, texts, cellStyle);
+      const cellTotal = cellTextWidth > 0 ? Math.ceil(cellTextWidth) + columnHorizontalPad(cellStyle, gap) : 0;
+      return Math.ceil(Math.max(headerMin, cellTotal));
     }
-
-    const savedWidths = columns.map(column => Number(playlistColumnWidths[column.id]));
-    const hasSavedWidth = savedWidths.map(width => Number.isFinite(width) && width > 0);
-
-    const headerMins = columns.map(column => {
-      const header = playlistColumnHeadCells.querySelector(`[data-column="${column.id}"]`);
-      const headerStyle = getComputedStyle(header);
-      const headerText = header.dataset.label || column.label || '';
-      const headerWidth = measureHeaderText(header, headerText, headerStyle);
-      const baseMin = column.id === 'index' ? (header.getBoundingClientRect().height || 14) : 0;
-      return Math.ceil(Math.max(baseMin, Math.ceil(headerWidth) + horizontalPad(headerStyle)));
-    });
 
     // Size every column tightly to its longest item + actual CSS padding (or header
     // pill minimum), never adding extra trailing gap or expanding across viewport.
-    const widths = columns.map((column, index) => {
-      if (hasSavedWidth[index]) return Math.max(headerMins[index], savedWidths[index]);
-      if (!rows.length) return headerMins[index];
+    const widths = columns.map(column => {
       const header = playlistColumnHeadCells.querySelector(`[data-column="${column.id}"]`);
-      return Math.max(headerMins[index], measureMax(column, header));
+      const headerMin = columnHeaderMinWidth(column.id, header, column.label, gap);
+      const savedWidth = Number(playlistColumnWidths[column.id]);
+      if (Number.isFinite(savedWidth) && savedWidth > 0) return Math.max(headerMin, savedWidth);
+      if (!rows.length) return headerMin;
+      return measureCellWidth(column, header, headerMin);
     });
 
     library.style.setProperty('--sb-column-template', widths.map(width => `${Math.round(width * 100) / 100}px`).join(' '));
@@ -428,14 +414,10 @@
     const start = event.clientX, id = header.dataset.column, pointerId = event.pointerId;
     const widths = new Map(cells.map(cell => [cell.dataset.column, cell.getBoundingClientRect().width]));
     const gap = parseFloat(getComputedStyle(playlistColumnHeadCells).columnGap) || 0;
-    const minimums = new Map(cells.map(cell => {
-      const style = getComputedStyle(cell);
-      const left = parseFloat(style?.paddingLeft);
-      const right = parseFloat(style?.paddingRight);
-      const pad = Number.isFinite(left) && Number.isFinite(right) ? left + right : 2 * gap;
-      const baseMin = cell.dataset.column === "index" ? cell.getBoundingClientRect().height : 0;
-      return [cell.dataset.column, Math.ceil(Math.max(baseMin, Math.ceil(measurePlaylistColumnText(cell, cell.dataset.label)) + pad))];
-    }));
+    const minimums = new Map(cells.map(cell => [
+      cell.dataset.column,
+      columnHeaderMinWidth(cell.dataset.column, cell, cell.dataset.label, gap),
+    ]));
     const handle = event.currentTarget;
     let lastX = start;
     let moved = false;
@@ -492,21 +474,17 @@
       header.draggable = true;
       header.tabIndex = 0;
       header.setAttribute('role', 'columnheader');
+      const resetColumnWidths = event => {
+        event.preventDefault();
+        event.stopPropagation();
+        playlistColumnWidths = {};
+        savePlaylistColumnSettings();
+      };
       const handle = document.createElement('span');
       handle.className = 'sb-column-handle';
       handle.title = `Resize ${header.textContent}`;
       handle.addEventListener('pointerdown', event => beginPlaylistColumnResize(event, header));
-      handle.addEventListener('dblclick', event => {
-        event.preventDefault(); event.stopPropagation();
-        playlistColumnWidths = {};
-        savePlaylistColumnSettings();
-      });
-      header.addEventListener('dblclick', event => {
-        if (event.target.classList?.contains('sb-column-handle')) return;
-        event.preventDefault();
-        playlistColumnWidths = {};
-        savePlaylistColumnSettings();
-      });
+      header.addEventListener('dblclick', resetColumnWidths);
       header.append(handle); playlistColumnHeadCells.append(header);
     }
     window.SBPresentation.columns(playlistColumnHeadCells, {

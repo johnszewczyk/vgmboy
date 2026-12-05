@@ -81,6 +81,6 @@ test("cache-busting script version tags are updated to force browser cache refre
   const spcboyHtml = readFileSync(serverDir + "/templates/accounts/spcboy.html", "utf8");
 
   assert.match(baseHtml, /site-components\.js.*20261127-desktop-select-1/);
-  assert.match(baseHtml, /sb-interface\.js.*20261127-desktop-select-1/);
-  assert.match(spcboyHtml, /spcboy\.js.*20261204-ch-trial-4/);
+  assert.match(baseHtml, /sb-interface\.js.*20261204-ch-trial-5/);
+  assert.match(spcboyHtml, /spcboy\.js.*20261204-ch-trial-5/);
 });

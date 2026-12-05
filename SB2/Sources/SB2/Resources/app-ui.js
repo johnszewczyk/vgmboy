@@ -985,6 +985,14 @@ let selectedInteractionTarget = null;
 let hoveredInteractionTarget = null;
 let interactionClassTarget = null;
 let interactionInstantFrame = 0;
+const interactionTargetResizeObserver = typeof ResizeObserver === "function"
+  ? new ResizeObserver(() => {
+    const active = currentInteractionTarget();
+    if (active && active === interactionClassTarget) {
+      positionInteractionIndicator(active, { instant: true });
+    }
+  })
+  : null;
 
 function interactionTargetFrom(node) {
   return node instanceof Element ? node.closest(interactionTargetSelector) : null;
@@ -1102,6 +1110,10 @@ function positionInteractionIndicator(target, { instant = false } = {}) {
   indicator.classList.add("is-ready");
   if (interactionClassTarget && interactionClassTarget !== target) {
     interactionClassTarget.classList.remove("sb2-selection-current");
+  }
+  if (interactionClassTarget !== target) {
+    interactionTargetResizeObserver?.disconnect();
+    interactionTargetResizeObserver?.observe(target);
   }
   interactionClassTarget = target;
   target.classList.add("sb2-selection-current");
@@ -3926,8 +3938,14 @@ function beginColumnResize(event, columnId, header) {
     .map((playlistTable) => playlistTable?.querySelector(`col[data-column-id="${CSS.escape(columnId)}"]`))
     .filter(Boolean);
   let pendingClientX = startX;
+  let moved = false;
   columnResizePointerId = pointerId;
-  document.body.classList.add("playlist-columns-resizing");
+  const activateResize = () => {
+    if (moved) return;
+    moved = true;
+    document.body.classList.add("playlist-columns-resizing");
+    try { handle?.setPointerCapture?.(pointerId); } catch {}
+  };
   const applyResize = (clientX) => {
     const nextWidth = Math.min(
       maximumWidth,
@@ -3947,6 +3965,10 @@ function beginColumnResize(event, columnId, header) {
   const onMove = (moveEvent) => {
     if (moveEvent.pointerId !== pointerId) return;
     pendingClientX = moveEvent.clientX;
+    if (!moved) {
+      if (Math.abs(pendingClientX - startX) < 3) return;
+      activateResize();
+    }
     if (columnResizeFrame) return;
     columnResizeFrame = window.requestAnimationFrame(() => {
       columnResizeFrame = 0;
@@ -3955,7 +3977,9 @@ function beginColumnResize(event, columnId, header) {
   };
   const finish = (finishEvent) => {
     if (finishEvent?.pointerId !== pointerId || columnResizePointerId !== pointerId) return;
-    flushResize(finishEvent.type === "pointerup" && Number.isFinite(finishEvent.clientX) ? finishEvent.clientX : pendingClientX);
+    if (moved) {
+      flushResize(finishEvent.type === "pointerup" && Number.isFinite(finishEvent.clientX) ? finishEvent.clientX : pendingClientX);
+    }
     document.removeEventListener("pointermove", onMove);
     document.removeEventListener("pointerup", onUp);
     document.removeEventListener("pointercancel", finish);
@@ -3963,14 +3987,15 @@ function beginColumnResize(event, columnId, header) {
     if (handle?.hasPointerCapture?.(pointerId)) handle.releasePointerCapture(pointerId);
     columnResizePointerId = null;
     document.body.classList.remove("playlist-columns-resizing");
-    const draggedWidth = state.columnWidths[columnId];
-    redistributeOtherColumnWidths(otherColumns, 100 - draggedWidth, tableWidth);
-    persistSettings();
-    renderPlaylistHeader();
-    syncPlaylistColumnWidths();
+    if (moved) {
+      const draggedWidth = state.columnWidths[columnId];
+      redistributeOtherColumnWidths(otherColumns, 100 - draggedWidth, tableWidth);
+      persistSettings();
+      renderPlaylistHeader();
+      syncPlaylistColumnWidths();
+    }
   };
   const onUp = (upEvent) => finish(upEvent);
-  handle?.setPointerCapture?.(pointerId);
   document.addEventListener("pointermove", onMove);
   document.addEventListener("pointerup", onUp);
   document.addEventListener("pointercancel", finish);
@@ -4025,7 +4050,7 @@ function columnContentWidth(columnId) {
     );
   }
   const width = Math.max(
-    headerWidth + horizontalPadFromStyle(headerStyle, 0) + (header ? horizontalPadFromStyle(getComputedStyle(header), 0) : 0),
+    headerWidth + columnHeaderHorizontalPad(header, headerStyle, 0),
     contentWidth + (bodyCell ? horizontalPadFromStyle(bodyStyle, playlistColumnHorizontalPadding()) : playlistColumnHorizontalPadding())
   ) + 1;
   return columnId === "favorite" || columnId === "index"
@@ -4038,6 +4063,10 @@ function horizontalPadFromStyle(style, fallback = 0) {
   const right = parseFloat(style?.paddingRight);
   if (Number.isFinite(left) && Number.isFinite(right)) return left + right;
   return fallback;
+}
+
+function columnHeaderHorizontalPad(th, labelStyle, fallback = 0) {
+  return horizontalPadFromStyle(labelStyle, fallback) + (th ? horizontalPadFromStyle(getComputedStyle(th), 0) : 0);
 }
 
 function playlistColumnSquareMinimumWidth() {
@@ -4065,9 +4094,7 @@ function refreshColumnMinimumWidths(columns = orderedColumns()) {
   const labels = columns.map((column) => {
     const th = refs.playlistHeaderRow.querySelector(`[data-column-id="${CSS.escape(column.id)}"]`);
     const labelEl = th?.querySelector(".playlist-header-label");
-    const pad = labelEl
-      ? horizontalPadFromStyle(getComputedStyle(labelEl), padding) + (th ? horizontalPadFromStyle(getComputedStyle(th), 0) : 0)
-      : padding;
+    const pad = labelEl ? columnHeaderHorizontalPad(th, getComputedStyle(labelEl), padding) : padding;
     return [column.id, playlistColumnHeaderLabel(column.id), pad];
   });
   const signature = JSON.stringify([font, style.letterSpacing, style.fontVariantNumeric, padding, labels]);

@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 
 const source = readFileSync(`${__dirname}/../static/accounts/spcboy.js`, 'utf8');
-const layout = source.slice(source.indexOf('  function updatePlaylistColumnLayout()'), source.indexOf('  function syncPlaylistHeaderScroll()'));
+const layout = source.slice(source.indexOf('  function columnHorizontalPad('), source.indexOf('  function syncPlaylistHeaderScroll()'));
 
 function fixture({ view = 'all', rowValues = [], columnWidths = {}, width = 900, favorite = false } = {}) {
   const definitions = [
@@ -312,10 +312,10 @@ test('column resize ignores 0px handle clicks, suppresses transition while dragg
   assert.match(sbonlineCss, /transition:\s*grid-template-columns\s+var\(--column-resize-duration/);
   assert.match(sbonlineCss, /body\.spcboy-body\.sb-columns-resizing\s+\.spcboy-column-head/);
 
-  const resizeBlock = source.slice(
+  const layoutAndResize = `${source.slice(source.indexOf('  function columnHorizontalPad('), source.indexOf('  function updatePlaylistColumnLayout()'))}\n${source.slice(
     source.indexOf('  function beginPlaylistColumnResize(event, header)'),
     source.indexOf('  if (playlistColumnHeadCells)')
-  );
+  )}`;
   const windowListeners = new Map();
   const handleListeners = new Map();
   const bodyClasses = new Set();
@@ -355,7 +355,12 @@ test('column resize ignores 0px handle clicks, suppresses transition while dragg
     applyPlaylistColumnVisibility() {},
     savePlaylistColumnSettings: () => saved.push({ ...context.playlistColumnWidths }),
   });
-  vm.runInContext(resizeBlock, context);
+  vm.runInContext(layoutAndResize, context);
+
+  // Also check sb-interface.js includes column headers in selector and sbonline.css rounds tab buttons
+  const sbInterfaceJs = readFileSync(`${__dirname}/../static/accounts/sb-interface.js`, 'utf8');
+  assert.match(sbInterfaceJs, /\.spcboy-column-head > div > \[data-column\]:not\(\[hidden\]\)/);
+  assert.match(sbonlineCss, /\.sbonline-workspace-tab button\s*\{[^}]*border-radius:\s*var\(--sb-radius\)/);
 
   // 0px click on the handle must not lock column widths or suppress auto-resize
   context.beginPlaylistColumnResize({

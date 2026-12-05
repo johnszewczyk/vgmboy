@@ -57,14 +57,21 @@
   marker.className = 'sb-selection';
   marker.setAttribute('aria-hidden','true');
   document.body.append(marker);
-  const selector = 'button:not(:disabled):not(.mobile-nav-scrim):not(.site-player-drawer-scrim), .spcboy-system > summary, .spcboy-game > summary, .topnav a, .spcboy-search-wrap, .profile-tabs a';
+  const selector = 'button:not(:disabled):not(.mobile-nav-scrim):not(.site-player-drawer-scrim), .spcboy-column-head > div > [data-column]:not([hidden]), .spcboy-system > summary, .spcboy-game > summary, .topnav a, .spcboy-search-wrap, .profile-tabs a';
   let target = null;
   let logicalTarget = null;
   let frame = 0;
+  const targetResizeObserver = typeof ResizeObserver === 'function'
+    ? new ResizeObserver(() => {
+      if (target && !isSelectionSuppressed(target)) position(true);
+    })
+    : null;
   function setTarget(next) {
     target?.classList.remove('sb-selection-current');
     target = next;
     target?.classList.add('sb-selection-current');
+    targetResizeObserver?.disconnect();
+    if (next && !isSelectionSuppressed(next)) targetResizeObserver?.observe(next);
     schedule();
   }
   function position(instant = false) {
