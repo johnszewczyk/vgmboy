@@ -26,6 +26,21 @@ test('mobile shell CSS defeats shared theme/online specificity clashes and keeps
   assert.doesNotMatch(spcboyJs, /handleMobileProgressSeek/);
 });
 
+test('mobile playback status floats above the fixed dock outside the album track layout', () => {
+  const html = readFileSync(`${__dirname}/../templates/accounts/partials/spcboy_mobile_shell.html`, 'utf8');
+  const albumPanel = html.match(/<section[^>]*id="spcboy-mobile-screen-playing"[\s\S]*?<\/section>/)?.[0];
+  const dock = html.match(/<footer[^>]*id="spcboy-mobile-dock"[\s\S]*?<\/footer>/)?.[0];
+  assert.ok(albumPanel && dock);
+  assert.doesNotMatch(albumPanel, /id="spcboy-mobile-art-loading"/);
+  assert.match(dock, /id="spcboy-mobile-art-loading" role="status" aria-live="polite"/);
+  assert.ok(dock.indexOf('id="spcboy-mobile-art-loading"') < dock.indexOf('id="spcboy-mobile-dock-main"'));
+  const css = mobileCss.match(/\.spcboy-mobile-art-loading\s*\{([^}]+)}/)?.[1] ?? '';
+  assert.match(css, /position:\s*absolute/);
+  assert.match(css, /inset-block-end:\s*calc\(100% \+ 8px\)/);
+  assert.match(css, /pointer-events:\s*none/);
+  assert.doesNotMatch(spcboyJs, /spcboy-mobile-dock-spinner/);
+});
+
 test('mobile player JS avoids duplicate nav binding, full tracklist re-renders on timeupdate, and linear album lookup', () => {
   assert.equal(spcboyJs.includes('document.querySelectorAll("[data-mobile-app-page]").forEach'), false);
   assert.match(spcboyJs, /audio\?\.addEventListener\("timeupdate",\s*\(\)\s*=>\s*\{\s*if\s*\(!isDesktop\(\)\)\s*updateMobilePlaybackProgress\(\);/s);

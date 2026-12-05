@@ -36,6 +36,9 @@ SBONLINE uses an intentional split-skin setup over one shared audio engine
   remembered workspace tabs, New Tab (`+`), and the rightmost Settings/Menu
   button.
 
+- **Mobile playback status:** Preparing and buffering messages appear above the
+  dock without changing album track positions or capturing taps.
+
 ### Sound, Playback, and Desktop Interface Options
 
 - **Sound**: Groups Volume (20 steps of 5%), the 10-band Equalizer (−12 to

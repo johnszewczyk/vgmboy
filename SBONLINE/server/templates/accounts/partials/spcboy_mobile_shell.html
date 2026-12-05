@@ -13,10 +13,6 @@
   <!-- 1. Now Playing Screen -->
   <section class="spcboy-mobile-screen spcboy-mobile-screen-playing" id="spcboy-mobile-screen-playing" aria-label="Now playing">
     <div class="spcboy-mobile-now-layout">
-      <div class="spcboy-mobile-art-loading is-hidden" id="spcboy-mobile-art-loading" aria-live="polite">
-        <div class="spcboy-mobile-spinner" aria-hidden="true"></div>
-        <span class="spcboy-mobile-loading-text">Preparing audio stream…</span>
-      </div>
       <div class="spcboy-mobile-now-header">
         <div class="spcboy-mobile-now-album-row">
           <h2 class="spcboy-mobile-section-heading" id="spcboy-mobile-now-album-heading">Album Tracks</h2>
@@ -321,11 +317,15 @@
 
   <!-- Unified Bottom Playback Control Surface -->
   <footer class="spcboy-mobile-dock" id="spcboy-mobile-dock" aria-label="Playback control surface">
+    <!-- Playback status overlays the dock; it never changes album layout. -->
+    <div class="spcboy-mobile-art-loading is-hidden" id="spcboy-mobile-art-loading" role="status" aria-live="polite" aria-atomic="true">
+      <div class="spcboy-mobile-spinner" aria-hidden="true"></div>
+      <span class="spcboy-mobile-loading-text">Preparing audio stream…</span>
+    </div>
     <div class="spcboy-mobile-dock-progress" id="spcboy-mobile-dock-progress" aria-hidden="true">
       <span id="spcboy-mobile-dock-progress-fill"></span>
     </div>
     <div class="spcboy-mobile-dock-main" id="spcboy-mobile-dock-main">
-      <div class="spcboy-mobile-dock-spinner is-hidden" id="spcboy-mobile-dock-spinner" aria-hidden="true"></div>
       <div class="spcboy-mobile-dock-copy">
         <div class="spcboy-mobile-dock-title" id="spcboy-mobile-dock-title">Nothing playing</div>
         <div class="spcboy-mobile-dock-subtitle" id="spcboy-mobile-dock-subtitle">Select a track from Library</div>

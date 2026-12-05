@@ -82,5 +82,6 @@ test("cache-busting script version tags are updated to force browser cache refre
 
   assert.match(baseHtml, /site-components\.js.*20261127-desktop-select-1/);
   assert.match(baseHtml, /sb-interface\.js.*20261204-ch-trial-5/);
-  assert.match(spcboyHtml, /spcboy\.js.*20261204-ch-trial-5/);
+  assert.match(spcboyHtml, /spcboy\.js.*20261205-dock-status-1/);
+  assert.match(spcboyHtml, /spcboy-mobile\.css.*20261205-dock-status-1/);
 });

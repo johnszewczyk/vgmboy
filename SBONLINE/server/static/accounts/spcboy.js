@@ -2524,17 +2524,13 @@
     if (isDesktop()) return;
     const artLoading = document.querySelector("#spcboy-mobile-art-loading");
     const loadingText = artLoading?.querySelector(".spcboy-mobile-loading-text");
-    const dockSpinner = document.querySelector("#spcboy-mobile-dock-spinner");
     if (loadingText) loadingText.textContent = text;
     if (artLoading) artLoading.classList.remove("is-hidden");
-    if (dockSpinner) dockSpinner.classList.remove("is-hidden");
   }
 
   function hideMobileLoadingIndicator() {
     const artLoading = document.querySelector("#spcboy-mobile-art-loading");
-    const dockSpinner = document.querySelector("#spcboy-mobile-dock-spinner");
     if (artLoading) artLoading.classList.add("is-hidden");
-    if (dockSpinner) dockSpinner.classList.add("is-hidden");
     document.querySelectorAll(".spcboy-mobile-track-row.is-loading").forEach((el) => el.classList.remove("is-loading"));
   }
 
