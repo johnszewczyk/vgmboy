@@ -397,27 +397,23 @@ refs.optionsCloseButton.addEventListener("click", () => {
   app.ui.setOptionsOpen(false);
 });
 
-refs.optionsGalleryTab.addEventListener("click", () => {
-  state.optionsSection = "gallery";
-  app.ui.renderAll();
-});
-
-refs.optionsInterfaceTab.addEventListener("click", () => {
-  state.optionsSection = "interface";
-  app.ui.renderAll();
-});
-
-refs.optionsSoundTab.addEventListener("click", () => {
-  state.optionsSection = "sound";
-  app.ui.renderAll();
-});
-
-refs.optionsSystemTab.addEventListener("click", () => {
-  state.optionsSection = "system";
-  app.ui.refreshDatabaseLocation().catch((error) => console.error(error));
-  app.ui.refreshArchiveCacheSummary().catch((error) => console.error(error));
-  app.ui.renderAll();
-});
+const optionsSectionTabs = [
+  ["optionsGalleryTab", "gallery"],
+  ["optionsInterfaceTab", "interface"],
+  ["optionsSoundTab", "sound"],
+  ["optionsSystemTab", "system"]
+];
+for (const [refName, section] of optionsSectionTabs) {
+  refs[refName].addEventListener("click", () => {
+    state.optionsSection = section;
+    if (section === "system") {
+      app.ui.refreshDatabaseLocation().catch((error) => console.error(error));
+      app.ui.refreshArchiveCacheSummary().catch((error) => console.error(error));
+    }
+    app.persistSettings();
+    app.ui.renderAll();
+  });
+}
 
 const optionsTabs = [refs.optionsGalleryTab, refs.optionsInterfaceTab, refs.optionsSoundTab, refs.optionsSystemTab];
 document.querySelector(".options-nav")?.addEventListener("keydown", (event) => {

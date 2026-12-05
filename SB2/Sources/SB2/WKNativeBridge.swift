@@ -1263,17 +1263,31 @@ final class WKNativeBridge: NSObject, WKScriptMessageHandler {
 
     nonisolated private static let frontendSettingsKey = "SB2.frontendPreferencesV2"
     nonisolated private static let appVolumeRepairKey = "SB2.appVolumeRepairV1"
+    nonisolated private static let contentColorDefaultRepairKey = "SB2.contentColorDefaultRepairV1"
 
     nonisolated private static func repairLegacyZeroVolume(
         _ snapshot: inout SB2PreferencesSnapshot,
         defaults: UserDefaults
     ) {
-        guard !defaults.bool(forKey: appVolumeRepairKey) else { return }
-        if snapshot.appVolume == 0 {
-            snapshot.appVolume = 1
-            snapshot.normalizeForPersistence()
+        if !defaults.bool(forKey: appVolumeRepairKey) {
+            if snapshot.appVolume == 0 {
+                snapshot.appVolume = 1
+                snapshot.normalizeForPersistence()
+            }
+            defaults.set(true, forKey: appVolumeRepairKey)
         }
-        defaults.set(true, forKey: appVolumeRepairKey)
+        if !defaults.bool(forKey: contentColorDefaultRepairKey) {
+            let legacyDefaults: Set<String> = ["#a9a9a9", "#b6b7dc"]
+            let currentSidebar = snapshot.sidebarTextColor?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            let currentPlaylist = snapshot.playlistTextColor?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            if currentSidebar == nil || legacyDefaults.contains(currentSidebar!) {
+                snapshot.sidebarTextColor = "#858aa7"
+            }
+            if currentPlaylist == nil || legacyDefaults.contains(currentPlaylist!) {
+                snapshot.playlistTextColor = "#858aa7"
+            }
+            defaults.set(true, forKey: contentColorDefaultRepairKey)
+        }
     }
 
     nonisolated private static let preferencesLock = NSRecursiveLock()

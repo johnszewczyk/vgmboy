@@ -5567,6 +5567,7 @@ function applyAppearanceSettings(settings) {
   if (settings.playlistHeaderBold !== undefined) state.playlistHeaderBold = Boolean(settings.playlistHeaderBold);
   if (settings.titlebarTextColor !== undefined) state.titlebarTextColor = uiApp.normalizeFontColor(settings.titlebarTextColor);
   if (settings.titlebarBold !== undefined) state.titlebarBold = Boolean(settings.titlebarBold);
+  if (settings.optionsSection !== undefined) state.optionsSection = uiApp.normalizeOptionsSection?.(settings.optionsSection) || state.optionsSection;
   if (settings.accentColor !== undefined) state.accentColor = uiApp.normalizeAccentColor(settings.accentColor);
   if (settings.uiChromeColor !== undefined || settings.uiChromePrimaryColor !== undefined) {
     state.uiChromePrimaryColor = uiApp.normalizeUIColor(settings.uiChromePrimaryColor ?? settings.uiChromeColor, "rgb(30 30 30)");
@@ -5637,7 +5638,6 @@ function setOptionsOpen(nextOpen) {
   }
   state.optionsOpen = shouldOpen;
   if (shouldOpen) {
-    state.optionsSection = "gallery";
     uiApp.ui.refreshDatabaseLocation().catch((error) => console.error("[SPCBoy] database location refresh failed", error));
     uiApp.ui.refreshArchiveCacheSummary().catch((error) => console.error("[SPCBoy] archive cache refresh failed", error));
   }

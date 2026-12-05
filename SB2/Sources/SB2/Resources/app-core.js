@@ -94,10 +94,10 @@ const state = {
   uiFontSizePt: 10,
   uiChromeFontSizePt: 10,
   contentFontSizePt: 10,
-  sidebarTextColor: "#b6b7dc",
+  sidebarTextColor: "#858aa7",
   sidebarMonospace: true,
   sidebarPathCounts: true,
-  playlistTextColor: "#b6b7dc",
+  playlistTextColor: "#858aa7",
   playlistHeaderTextColor: "#858aa7",
   playlistMonospace: true,
   applicationMonospace: true,
@@ -394,8 +394,8 @@ async function loadSettings() {
     const rawInkColor = parsed.sidebarTextColor ?? parsed.playlistTextColor;
     const interfaceFontColor = normalizeFontColor(
       typeof rawInkColor === "string" && legacyDefaultInk.has(rawInkColor.trim().toLowerCase())
-        ? "#b6b7dc"
-        : (rawInkColor ?? "#b6b7dc")
+        ? "#858aa7"
+        : (rawInkColor ?? "#858aa7")
     );
     const contentMonospace = Boolean(parsed.contentMonospace ?? parsed.sidebarMonospace ?? parsed.playlistMonospace ?? parsed.applicationMonospace ?? true);
     const chromeMonospace = Boolean(parsed.uiChromeMonospace ?? parsed.applicationMonospace ?? true);
@@ -459,6 +459,7 @@ async function loadSettings() {
     state.selectionAnimationEnabled = parsed.selectionAnimationEnabled !== false;
     state.mainWindowAlwaysOnTop = Boolean(parsed.mainWindowAlwaysOnTop);
     state.settingsWindowAlwaysOnTop = Boolean(parsed.settingsWindowAlwaysOnTop);
+    state.optionsSection = normalizeOptionsSection(parsed.optionsSection);
     settingsPersistence.initialize();
   } catch {
     return;
@@ -540,7 +541,8 @@ function settingsSnapshot() {
     autoResizeAnimationEnabled: state.autoResizeAnimationEnabled,
     selectionAnimationEnabled: state.selectionAnimationEnabled,
     mainWindowAlwaysOnTop: state.mainWindowAlwaysOnTop,
-    settingsWindowAlwaysOnTop: state.settingsWindowAlwaysOnTop
+    settingsWindowAlwaysOnTop: state.settingsWindowAlwaysOnTop,
+    optionsSection: state.optionsSection
   };
   return settings;
 }
@@ -703,7 +705,11 @@ function normalizeUIColor(value, fallback) {
 }
 
 function normalizeFontColor(value) {
-  return normalizeUIColor(value, "#b6b7dc");
+  return normalizeUIColor(value, "#858aa7");
+}
+
+function normalizeOptionsSection(value) {
+  return value === "interface" || value === "sound" || value === "system" ? value : "gallery";
 }
 
 function normalizeAccentColor(value) {
@@ -798,6 +804,7 @@ window.SB2App = {
   normalizeItemSpacing,
   normalizeFontSize,
   normalizeFontColor,
+  normalizeOptionsSection,
   normalizeAccentColor,
   normalizeUIColor,
   EQUALIZER_BAND_FREQUENCIES,

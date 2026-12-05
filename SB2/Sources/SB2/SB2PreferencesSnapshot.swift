@@ -23,6 +23,7 @@ struct SB2PreferencesSnapshot: Codable, Sendable {
     enum RepeatMode: String, Codable, Sendable { case off, all, one }
     enum SidebarMode: String, Codable, Sendable { case paths, consoles, diskPath, favorites }
     enum FavoriteOrder: String, Codable, Sendable { case historical, alphabetical }
+    private static let validOptionsSections: Set<String> = ["gallery", "interface", "sound", "system"]
 
     private static let playlistColumnSchema = FrontendPlaylistColumnSchema(columns: [
         .init(id: "favorite", isReorderable: false, isSortable: false),
@@ -70,6 +71,7 @@ struct SB2PreferencesSnapshot: Codable, Sendable {
     var galleryGapRem: Double?
     var galleryRadiusRem: Double?
     var galleryFitMode: String?
+    var optionsSection: String?
     var optionsColumnMinWidthCh: Int?
     var uiFontSizePt: Double?
     var uiChromeFontSizePt: Double?
@@ -152,6 +154,7 @@ struct SB2PreferencesSnapshot: Codable, Sendable {
         playlistSortEnabled = false
         mainWindowAlwaysOnTop = false
         settingsWindowAlwaysOnTop = false
+        optionsSection = "gallery"
         normalizeForPersistence()
     }
 
@@ -210,6 +213,7 @@ struct SB2PreferencesSnapshot: Codable, Sendable {
         galleryGapRem = min(1, max(0, galleryGapRem ?? 0))
         galleryRadiusRem = min(1, max(0, galleryRadiusRem ?? 0))
         galleryFitMode = galleryFitMode == "pad" ? "pad" : "crop"
+        optionsSection = Self.validOptionsSections.contains(optionsSection ?? "") ? optionsSection : "gallery"
         optionsColumnMinWidthCh = min(100, max(40, optionsColumnMinWidthCh ?? 60))
         if let savedContentSize = contentFontSizePt ?? sidebarFontSizePt ?? playlistFontSizePt {
             let sharedContentSize = savedContentSize.isFinite
